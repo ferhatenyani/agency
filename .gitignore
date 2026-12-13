@@ -20,6 +20,9 @@
 # production
 /build
 
+# reel: generated sound stems
+/reel/audio/
+
 # misc
 .DS_Store
 *.pem

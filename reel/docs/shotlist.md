@@ -1,19 +1,22 @@
-# Agency reel: shot list (v2)
+# Agency reel: shot list (v3)
 
-24 s · 120 bpm · 48 beats (1 beat = 0.5 s) · 16x9 · 60 fps · silent, seamless loop
+33 s · 120 bpm · 66 beats (1 beat = 0.5 s) · 16x9 · 60 fps · seamless loop · sound effects, no music
 
 Brief: a marketing hook, not a portfolio. It shows what the studio does (software, AI agents) and how
-it works (the process), in the style of the 14islands home reel: flat black / off-white / red-orange
-fields, floating UI, hard whips, pull-backs. No client names, no projects, no figures.
+it works (the process), in the spirit of the 14islands home reel. No client names, projects or figures.
+Colour: night, paper and the brand accent, plus blue, lime and pink for this film only.
 Thread: one accent dot starts as the idea, ends as the full stop of the wordmark, and loops.
 
-| # | beats | shot | on screen | motion | out |
-|---|-------|------|-----------|--------|-----|
-| 1 | 0-4 | Hook | "From idea" / "to shipped" | dot hops from line to line as the full stop | dot fills the frame |
-| 2 | 4-9 | Discover | nine everyday problems as notes, on accent | notes drop in a mess, snap into three scopes | whip left |
-| 3 | 9-15 | Design | palette tiles + wireframe, split screen | tiles re-tile, wireframe draws then fills | window flips |
-| 4 | 15-24 | Build | code typed, then browser + phone, then a wall of screens | close-up, pull back, columns scroll | whip up |
-| 5 | 24-35 | AI agents | dot sphere, a typed prompt, an agent running its tasks | sphere collapses into the prompt, prompt opens into the graph, graph multiplies | whip left |
-| 6 | 35-39 | Scale | bars on off-white | bars climb on the beat | accent bar fills the frame |
-| 7 | 39-43 | Process | the four steps in outline, with the site's own words | each fills on its beat | field shrinks to the dot |
-| 8 | 43-48 | End | "agency" + tagline | dot lands as the full stop, holds | dot returns to frame 0 |
+| # | beats | shot | on screen | layout |
+|---|-------|------|-----------|--------|
+| 1 | 0-4 | Hook | "From idea" / "to shipped" | small line against a huge one |
+| 2 | 4-9 | Discover | nine everyday problems sort into three colour-coded scopes | word fills the width |
+| 3 | 9-15 | Design | palette tiles, type, wireframe on blue | word runs up the side |
+| 4 | 15-24 | Build | code, browser, phone, then a wall of screens | tilted; word behind the windows |
+| 5 | 24-35 | AI agents | dot sphere, prompt, one agent running tasks, then many | "AI" fills the height |
+| 6 | 35-41 | MCP + tools | five tools plug into one rail, a tool call goes through | tilted call over the giant word |
+| 7 | 41-47 | RAG | a question scans a pile of pages; three matches back the answer | tilted page grid off the edge |
+| 8 | 47-53 | Evals | test grid flips to pass or fail, failures are fixed and re-run | grid bleeds off three sides |
+| 9 | 53-57 | Scale | coloured bars climb in front of the word | accent bar fills the frame |
+| 10 | 57-61 | Process | four colour bands; the step being told takes the room | accordion |
+| 11 | 61-66 | End | "agency" + tagline | dot returns to frame 0 |

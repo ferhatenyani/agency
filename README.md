@@ -25,7 +25,7 @@ npm run start   # serve the build
 ### Changing the showreel
 
 The site plays `public/showreel.mp4` (poster: `public/showreel.jpg`); replace both files to swap it.
-Its source is in `reel/`: text, colors and timing are in `reel/film.js`, the shot list in
+Its source is in `reel/`: text, colors, timing and sound cues are in `reel/film.js`, the shot list in
 `reel/docs/shotlist.md`. It is rendered with the `motion-reel` skill, not by the site's build.
 
 ## Structure

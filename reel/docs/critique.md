@@ -1,13 +1,13 @@
 # Critique
 
-The film is silent (it autoplays muted on the site), so sound sync is not scored.
+| round | hook | read | motion | variety | brand | sync | min |
+|---|---|---|---|---|---|---|---|
+| v2, 1 | 8 | 7 | 6 | 9 | 9 | - | 6 |
+| v2, 2 | 8 | 8 | 8 | 9 | 9 | - | 8 |
+| v2, 3 | 8 | 8 | 8 | 9 | 9 | - | 8 |
+| v3, 1 | 9 | 7 | 8 | 10 | 8 | 9 | 7 |
+| v3, 2 | 9 | 8 | 8 | 10 | 8 | 9 | 8 |
 
-| round | hook | read | motion | variety | brand | min |
-|---|---|---|---|---|---|---|
-| 1 | 8 | 7 | 6 | 9 | 9 | 6 |
-| 2 | 8 | 8 | 8 | 9 | 9 | 8 |
-| 3 | 8 | 8 | 8 | 9 | 9 | 8 |
-
-1. Seven downbeats opened on near-empty frames (content now leads the cut); the sphere overlapped "agents"; hairlines too thin.
-2. Sphere pinched into a cup; code card opened empty and too dark; a sliver of the previous shot survived the whip into Scale.
-3. Notes overshot onto "Discover" (stiffer landing). Left as is: the accent field is bare for a few frames at beats 3.9 and 38.9.
+v3 adds colour, broken layouts, the MCP / RAG / evals chapter and sound effects.
+Fixed: a page covered the RAG question, its caption ran off the frame, the evals grid opened empty.
+Left as is: the accent field is bare for a few frames around beats 3.9 and 56.9.
