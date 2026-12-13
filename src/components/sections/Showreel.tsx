@@ -1,38 +1,64 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "motion/react";
-import { useRef } from "react";
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { Reveal } from "../Reveal";
 
 /**
  * Dark band under the hero (14islands). The frame grows to full width as it
- * scrolls in. Placeholder until a reel exists: drop a video into
- * /public/showreel.mp4 and swap the placeholder div for a <video>.
+ * scrolls in. The reel is silent and loops while on screen; visitors who prefer
+ * reduced motion get the poster until they press play.
  */
 export function Showreel() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] });
   const scale = useTransform(scrollYProgress, [0, 1], [0.62, 1]);
   const radius = useTransform(scrollYProgress, [0, 1], [28, 4]);
-  const labelY = useTransform(scrollYProgress, [0, 1], ["40%", "0%"]);
+
+  const video = useRef<HTMLVideoElement>(null);
+  const inView = useInView(video);
+  const reducedMotion = useReducedMotion();
+  const [choice, setChoice] = useState<boolean | null>(null); // the visitor's own play/pause
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    // play() rejects when the browser blocks autoplay: the poster and the button remain.
+    if (inView && (choice ?? !reducedMotion)) el.play().catch(() => {});
+    else el.pause();
+  }, [inView, choice, reducedMotion]);
 
   return (
     <section ref={ref} aria-label="Showreel" className="bg-night text-night-ink">
       <div className="wrap pt-[clamp(20px,3vw,40px)] pb-[var(--section-y)]">
         <motion.div
           style={{ scale, borderRadius: radius }}
-          className="placeholder-grid relative aspect-[16/10] w-full origin-top overflow-hidden sm:aspect-[16/8]"
+          className="relative aspect-video w-full origin-top overflow-hidden"
         >
-          <motion.div style={{ y: labelY }} className="absolute inset-0 flex flex-col items-center justify-center gap-4">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-night-ink text-night sm:h-28 sm:w-28">
-              <svg width="18" height="20" viewBox="0 0 18 20" aria-hidden>
-                <path d="M0 0 18 10 0 20Z" fill="currentColor" />
-              </svg>
-            </span>
-            <span className="meta font-mono text-night-mute">Showreel / coming soon</span>
-          </motion.div>
-          <span className="meta absolute bottom-4 left-4 font-mono text-night-mute">(Reel)</span>
-          <span className="meta absolute right-4 bottom-4 font-mono text-night-mute">00:00 / 01:30</span>
+          <video
+            ref={video}
+            src="/showreel.mp4"
+            poster="/showreel.jpg"
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="Our process, from idea to shipped: discover, design, build, AI agents, scale"
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            className="h-full w-full object-cover"
+          />
+          <button
+            type="button"
+            aria-label={playing ? "Pause video" : "Play video"}
+            onClick={() => setChoice(!playing)}
+            className="absolute right-3 bottom-3 flex h-11 w-11 items-center justify-center rounded-full bg-night/70 text-night-ink transition-colors hover:bg-night sm:right-4 sm:bottom-4"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden>
+              <path d={playing ? "M2 1h3.5v12H2zM8.5 1H12v12H8.5z" : "M2 0.5 13 7 2 13.5Z"} />
+            </svg>
+          </button>
         </motion.div>
 
         <div className="mt-[clamp(48px,7vw,96px)] grid grid-cols-12 gap-x-6 gap-y-6">

@@ -22,10 +22,11 @@ npm run start   # serve the build
 2. In `src/content/projects.ts`, fill in the entry, set `image: "/work/your-file.jpg"` and remove `placeholder: true`.
 3. Add `href` when a case-study page exists.
 
-### Adding the showreel
+### Changing the showreel
 
-Drop the video at `public/showreel.mp4` and replace the placeholder block in
-`src/components/sections/Showreel.tsx` with a `<video>` element.
+The site plays `public/showreel.mp4` (poster: `public/showreel.jpg`); replace both files to swap it.
+Its source is in `reel/`: text, colors and timing are in `reel/film.js`, the shot list in
+`reel/docs/shotlist.md`. It is rendered with the `motion-reel` skill, not by the site's build.
 
 ## Structure
 
