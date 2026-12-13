@@ -1,0 +1,110 @@
+"use client";
+
+import { AnimatePresence, animate, motion } from "motion/react";
+import { useLenis } from "lenis/react";
+import { useEffect, useRef, useState } from "react";
+import { site } from "@/content/site";
+import { LocalTime } from "./LocalTime";
+import { useIntro } from "./Providers";
+
+const SEEN_KEY = "intro-seen";
+const EASE = [0.76, 0, 0.24, 1] as const;
+
+/**
+ * Dverso-style loading screen: grid backdrop, pixel counter, mono metadata.
+ * Plays once per browser session; later visits get a quick fade.
+ * Lifts away like a curtain so the hero lines reveal underneath it.
+ */
+export function Loader() {
+  const { finishIntro } = useIntro();
+  const lenis = useLenis();
+  const [visible, setVisible] = useState(true);
+  const [fast, setFast] = useState(false);
+  const counterRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // Keep the page from scrolling under the loader.
+  useEffect(() => {
+    if (!lenis) return;
+    if (visible) lenis.stop();
+    else lenis.start();
+  }, [lenis, visible]);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const seen = window.sessionStorage.getItem(SEEN_KEY) === "1";
+
+    const done = () => {
+      window.sessionStorage.setItem(SEEN_KEY, "1");
+      finishIntro();
+      setVisible(false);
+    };
+
+    if (seen || reduce) {
+      const t = window.setTimeout(() => {
+        setFast(true);
+        done();
+      }, 150);
+      return () => window.clearTimeout(t);
+    }
+
+    const controls = animate(0, 100, {
+      duration: 1.9,
+      ease: [0.65, 0, 0.35, 1],
+      onUpdate: (v) => {
+        const n = Math.round(v);
+        if (counterRef.current) counterRef.current.textContent = String(n).padStart(3, "0");
+        if (barRef.current) barRef.current.style.transform = `scaleX(${v / 100})`;
+      },
+      onComplete: () => {
+        window.setTimeout(done, 220);
+      },
+    });
+    return () => controls.stop();
+  }, [finishIntro]);
+
+  return (
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          key="loader"
+          role="status"
+          aria-live="polite"
+          aria-label="Loading"
+          className="loader-grid fixed inset-0 z-[100] flex flex-col justify-between bg-paper text-ink"
+          exit={fast ? { opacity: 0, transition: { duration: 0.3 } } : { y: "-100%", transition: { duration: 1.05, ease: EASE } }}
+        >
+          <div className="wrap flex items-start justify-between pt-5 font-mono text-[12px] uppercase tracking-[0.04em]">
+            <div>
+              <div>
+                {site.name}
+                <span className="text-accent">®</span> studio
+              </div>
+              <div className="text-mute">{site.tagline}</div>
+            </div>
+            <LocalTime className="text-right" />
+          </div>
+
+          <div className="wrap flex items-end justify-center">
+            <span className="flex items-start font-pixel leading-none">
+              <span ref={counterRef} className="tabular-nums text-[clamp(120px,24vw,360px)]">
+                000
+              </span>
+              <span className="mt-[0.4em] text-[clamp(28px,4vw,56px)] text-accent">%</span>
+            </span>
+          </div>
+
+          <div className="wrap pb-5">
+            <div className="mb-4 h-px w-full bg-line">
+              <div ref={barRef} className="h-px w-full origin-left scale-x-0 bg-ink" />
+            </div>
+            <div className="flex justify-between font-mono text-[12px] uppercase tracking-[0.04em]">
+              <span>Loading / Web. Mobile. AI.</span>
+              <span className="text-mute">Est. {site.founded}</span>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

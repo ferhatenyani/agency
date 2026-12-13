@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Tokens
+   Light grey paper + near-black ink (14islands), one warm accent,
+   a dark "night" band for media and contact.
+------------------------------------------------------------------- */
+:root {
+  --paper: #efeeea;
+  --paper-2: #e6e5e0;
+  --ink: #0e0e0d;
+  --mute: #8b8a85;
+  --line: rgb(14 14 13 / 0.14);
+  --night: #0c0c0b;
+  --night-2: #161614;
+  --night-ink: #ecebe6;
+  --night-mute: #7b7a75;
+  --night-line: rgb(236 235 230 / 0.14);
+  --accent: #e2552b;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --section-y: clamp(96px, 12vw, 176px);
+  --gutter: clamp(20px, 3.2vw, 48px);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-ink: var(--night-ink);
+  --color-night-mute: var(--night-mute);
+  --color-night-line: var(--night-line);
+  --color-accent: var(--accent);
+
+  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-pixel: var(--font-pixel), var(--font-geist-mono), monospace;
+
+  --ease-out: var(--ease-out);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Layout helpers */
+.wrap {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.section {
+  padding-block: var(--section-y);
+}
+
+/* Small uppercase meta text, the 14islands caption voice */
+.meta {
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Line-mask used by the reveal animations */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  /* room for descenders (g, p, y) under tight leading */
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+
+/* Placeholder surfaces for media that is not ready yet */
+.placeholder-hatch {
+  background-color: var(--paper-2);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(14 14 13 / 0.06) 0 1px,
+    transparent 1px 14px
+  );
+}
+.placeholder-grid {
+  background-color: var(--night-2);
+  background-image:
+    linear-gradient(var(--night-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--night-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: center;
+}
+
+/* Loader backdrop grid (Dverso) */
+.loader-grid {
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: clamp(48px, 6vw, 88px) clamp(48px, 6vw, 88px);
+  background-position: center;
+}
+
+/* Infinite marquee */
+@keyframes marquee {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
