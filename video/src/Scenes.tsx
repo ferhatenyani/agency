@@ -61,9 +61,9 @@ export const IntroScene: React.FC = () => {
         <span>Web / Mobile / AI</span>
       </div>
       <Line delay={4} style={{ fontSize: 300, fontWeight: 300, letterSpacing: "-0.07em", lineHeight: 0.9 }}>
-        agency<span style={{ fontSize: 60, verticalAlign: "top", color: C.orange }}>®</span>
+        agency<span style={{ fontSize: 60, verticalAlign: "top", color: C.tomato }}>®</span>
       </Line>
-      <Line delay={14} style={{ fontFamily: serif, fontStyle: "italic", fontSize: 80, color: C.cobalt, marginTop: 20 }}>
+      <Line delay={14} style={{ fontFamily: serif, fontStyle: "italic", fontSize: 80, color: C.sky, marginTop: 20 }}>
         things we could build together
       </Line>
     </AbsoluteFill>
@@ -82,7 +82,7 @@ export const OutroScene: React.FC = () => {
         <span style={{ fontFamily: serif, fontStyle: "italic", color: C.lime, fontSize: 140 }}>&amp;</span> Intelligence
       </Line>
       <div style={{ display: "flex", gap: 10, marginTop: 60 }}>
-        {(["cobalt", "pink", "lime", "sun", "orange"] as const).map((c, i) => (
+        {(["sky", "mint", "lime", "sun", "tomato"] as const).map((c, i) => (
           <div key={c} style={{ width: 28, height: 28, background: C[c], scale: String(interpolate(f, [14 + i * 3, 24 + i * 3], [0, 1], { ...clamp, easing: EASE })) }} />
         ))}
       </div>

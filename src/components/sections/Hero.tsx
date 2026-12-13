@@ -1,20 +1,18 @@
 "use client";
 
 import { useLenis } from "lenis/react";
-import { motion } from "motion/react";
 import { site } from "@/content/site";
-import { PixelField } from "../PixelField";
+import { PixelCurtain } from "../pixels/PixelCurtain";
+import { PixelMosaic } from "../pixels/PixelMosaic";
 import { useIntro } from "../Providers";
 import { Reveal, RevealLines } from "../Reveal";
-
-const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Hero() {
   const lenis = useLenis();
   const { ready } = useIntro();
 
   return (
-    <section id="top" className="relative flex min-h-[100svh] flex-col pt-20 pb-[clamp(88px,12vh,120px)] sm:pt-24">
+    <section id="top" className="relative flex min-h-[100svh] flex-col pt-20 sm:pt-24">
       <div className="wrap">
         {/* Spread mono line (Wild) */}
         <Reveal onLoad delay={0.5}>
@@ -37,7 +35,7 @@ export function Hero() {
                 e.preventDefault();
                 lenis.scrollTo(el, { duration: 1.4 });
               }}
-              className="meta group mt-4 inline-flex items-center gap-2 border-b border-ink pb-0.5 hover:border-orange hover:text-orange"
+              className="meta group mt-4 inline-flex items-center gap-2 border-b border-ink pb-0.5 hover:border-tomato hover:text-tomato"
             >
               Start a project
               <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
@@ -48,17 +46,12 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Full-bleed pixel ribbon. Clip reveal on load. */}
-      <motion.div
-        initial={{ clipPath: "inset(0% 100% 0% 0%)" }}
-        animate={ready ? { clipPath: "inset(0% 0% 0% 0%)" } : undefined}
-        transition={{ duration: 1.6, ease: EASE, delay: 0.25 }}
-        className="relative my-[clamp(16px,3vh,32px)] min-h-[26svh] flex-1 sm:min-h-[20svh]"
-      >
-        <PixelField variant="hero" className="absolute inset-0" />
-      </motion.div>
+      {/* Pixel mosaic: wipes in on load, out on scroll; hover lens, click ripple */}
+      <div className="relative mt-[clamp(16px,3vh,32px)] min-h-[30svh] flex-1 sm:min-h-[24svh]">
+        <PixelMosaic start={ready} className="absolute inset-0" />
+      </div>
 
-      <div className="wrap">
+      <div className="wrap mt-[clamp(16px,3vh,32px)]">
         <h1 className="sr-only">Software and Intelligence: web, mobile and AI development studio</h1>
         <RevealLines
           onLoad
@@ -68,16 +61,21 @@ export function Hero() {
           lines={[
             <span key="l1" aria-hidden className="flex items-baseline justify-between">
               Software
-              <span className="font-serif text-[0.62em] italic tracking-normal text-cobalt sm:hidden">&amp;</span>
+              <span className="font-serif text-[0.62em] italic tracking-normal text-tomato sm:hidden">&amp;</span>
             </span>,
             <span key="l2" aria-hidden className="flex items-baseline sm:justify-between sm:gap-[0.15em]">
-              <span className="hidden font-serif text-[0.62em] leading-none italic tracking-normal text-cobalt sm:inline sm:translate-y-[0.08em]">
+              <span className="hidden font-serif text-[0.62em] leading-none italic tracking-normal text-tomato sm:inline sm:translate-y-[0.08em]">
                 &amp;
               </span>
               <span>Intelligence</span>
             </span>,
           ]}
         />
+      </div>
+
+      {/* Scroll-scrubbed pixel curtain down into the dark showreel band */}
+      <div className="mt-[clamp(24px,4vh,48px)] h-[clamp(110px,14vw,220px)]">
+        <PixelCurtain mode="cover" seed={3} />
       </div>
     </section>
   );

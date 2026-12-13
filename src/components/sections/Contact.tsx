@@ -1,21 +1,15 @@
 "use client";
 
 import { useLenis } from "lenis/react";
-import { useState } from "react";
 import { contactForm } from "@/content/contact";
-import { site, type ColorKey } from "@/content/site";
+import { site } from "@/content/site";
 import { openCookieSettings } from "../CookieConsent";
 import { LocalTime } from "../LocalTime";
-import { PixelField } from "../PixelField";
 import { Reveal, RevealLines } from "../Reveal";
 import { ContactForm } from "./ContactForm";
 
-// navy disappears on the night background, so the band skips it
-const NIGHT_BANDS: ColorKey[] = ["cobalt", "sun", "orange", "pink", "lime"];
-
 export function Contact() {
   const lenis = useLenis();
-  const [tint, setTint] = useState<ColorKey | null>(null);
 
   return (
     <footer className="bg-night text-night-ink">
@@ -40,16 +34,13 @@ export function Contact() {
 
         </div>
 
-        {/* Pixel band picks up the colour of the last chosen need */}
-        <div className="my-[clamp(40px,6vw,88px)] h-[clamp(72px,9vw,128px)]">
-          <PixelField variant="band" tint={tint} seed={21} bands={NIGHT_BANDS} />
-        </div>
+        <div className="mt-[clamp(56px,8vw,112px)]" />
 
         <div className="wrap">
           <div className="grid grid-cols-12 gap-x-6 gap-y-14">
             <div className="col-span-12 lg:col-span-9">
               <p className="meta mb-6 text-night-mute">{contactForm.intro}</p>
-              <ContactForm onTint={setTint} />
+              <ContactForm />
             </div>
 
             <Reveal className="col-span-12 lg:col-span-3 lg:pt-12">

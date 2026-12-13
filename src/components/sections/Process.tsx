@@ -3,7 +3,7 @@
 import { colors, process, stack, type ColorKey } from "@/content/site";
 import { Reveal, RevealLines } from "../Reveal";
 
-const STEP_COLORS: ColorKey[] = ["cobalt", "pink", "sun", "lime"];
+const STEP_COLORS: ColorKey[] = ["sky", "mint", "sun", "lime"];
 
 export function Process() {
   return (

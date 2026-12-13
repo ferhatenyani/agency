@@ -28,7 +28,7 @@
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
-    "render:reel": "remotion render Reel ../public/showreel.mp4 --codec=h264 --crf=20 && remotion render Reel ../public/showreel.webm --codec=vp9 --crf=34 && remotion still Reel ../public/showreel-poster.jpg --frame=170 --image-format=jpeg",
+    "render:reel": "remotion render Reel out/reel.mp4 --codec=h264 --crf=20 && remotion ffmpeg -v error -y -i out/reel.mp4 -c:v libx264 -profile:v high -pix_fmt yuv420p -color_range tv -crf 22 -preset slow -movflags +faststart -an ../public/showreel.mp4 && remotion still Reel ../public/showreel-poster.jpg --frame=170 --image-format=jpeg",
     "render:covers": "remotion still Cover ../public/work/halden.jpg --props={\\\"slug\\\":\\\"halden\\\"} --image-format=jpeg && remotion still Cover ../public/work/orbit.jpg --props={\\\"slug\\\":\\\"orbit\\\"} --image-format=jpeg && remotion still Cover ../public/work/lumen.jpg --props={\\\"slug\\\":\\\"lumen\\\"} --image-format=jpeg && remotion still Cover ../public/work/fieldnote.jpg --props={\\\"slug\\\":\\\"fieldnote\\\"} --image-format=jpeg"
   },
   "allowScripts": {

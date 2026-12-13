@@ -70,7 +70,7 @@ export function Showreel() {
             onPause={() => setPlaying(false)}
             aria-label="Showreel: four concept projects"
           >
-            <source src="/showreel.webm" type="video/webm" />
+            {/* MP4 only: a WebM that fails to decode blocks the fallback in Chrome */}
             <source src="/showreel.mp4" type="video/mp4" />
           </video>
           <motion.div style={{ y: labelY }} className="pointer-events-none absolute inset-0 flex items-end justify-between p-3 sm:p-5">
@@ -81,7 +81,7 @@ export function Showreel() {
               className="pointer-events-auto flex min-h-11 items-center gap-2.5 rounded-full bg-night/70 py-1.5 pr-4 pl-1.5 font-mono text-[12px] text-night-ink backdrop-blur transition-colors hover:bg-night"
               aria-label={playing ? "Pause showreel" : "Play showreel"}
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-navy">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-ink">
                 {playing ? (
                   <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden>
                     <path d="M0 0h3.5v12H0zM6.5 0H10v12H6.5z" fill="currentColor" />

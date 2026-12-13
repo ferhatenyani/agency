@@ -21,34 +21,38 @@ function useScrollTo() {
   };
 }
 
-/** Top bar: wordmark, studio clock, "Let's talk" pill. Inverts over dark sections. */
+/**
+ * Top bar: wordmark, studio clock, "Let's talk" pill. Solid pills (no blend
+ * mode) so it reads the same over paper, night and the coloured pixels.
+ */
 export function TopBar() {
   const { ready } = useIntro();
   const scrollTo = useScrollTo();
+  const pill = "rounded-full border border-line bg-paper/85 text-ink backdrop-blur-md";
 
   return (
     <motion.header
       initial={{ opacity: 0, y: -12 }}
       animate={ready ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 0.8, ease: EASE, delay: 0.5 }}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 text-white mix-blend-difference"
+      className="pointer-events-none fixed inset-x-0 top-0 z-50"
     >
-      <div className="wrap grid grid-cols-[1fr_auto] items-center gap-6 py-4 md:grid-cols-3">
+      <div className="wrap grid grid-cols-[1fr_auto] items-center gap-6 py-3 md:grid-cols-3">
         <a
           href="#top"
           onClick={scrollTo("top")}
-          className="pointer-events-auto justify-self-start text-[17px] font-medium tracking-[-0.01em]"
+          className={`pointer-events-auto justify-self-start px-4 py-[7px] text-[17px] font-medium tracking-[-0.01em] ${pill}`}
         >
           {site.name}
-          <sup className="ml-px text-[10px]">®</sup>
+          <sup className="ml-px text-[10px] text-tomato">®</sup>
         </a>
 
-        <LocalTime className="meta hidden justify-self-center font-mono md:block" />
+        <LocalTime className={`meta hidden justify-self-center px-3 py-1.5 font-mono md:block ${pill}`} />
 
         <a
           href="#contact"
           onClick={scrollTo("contact")}
-          className="group pointer-events-auto relative justify-self-end overflow-hidden rounded-full bg-white px-[18px] py-[9px] text-[14px] text-black"
+          className="group pointer-events-auto relative justify-self-end overflow-hidden rounded-full bg-lime px-[18px] py-[9px] text-[14px] text-ink shadow-[inset_0_0_0_1px_rgb(14_14_13/0.12)] transition-colors duration-300 hover:bg-tomato"
         >
           <span className="relative block transition-transform duration-500 ease-out group-hover:-translate-y-[150%]">
             Let&apos;s talk
