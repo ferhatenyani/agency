@@ -6,9 +6,8 @@ import { Reveal } from "../Reveal";
 
 /**
  * Dark band under the hero (14islands). The frame grows to full width as it
- * scrolls in. The reel loops while on screen, muted until the visitor turns the
- * sound on (browsers block autoplay with sound). Visitors who prefer reduced
- * motion get the poster until they press play.
+ * scrolls in. The reel is silent and loops while on screen; visitors who prefer
+ * reduced motion get the poster until they press play.
  */
 export function Showreel() {
   const ref = useRef<HTMLElement>(null);
@@ -21,7 +20,6 @@ export function Showreel() {
   const reducedMotion = useReducedMotion();
   const [choice, setChoice] = useState<boolean | null>(null); // the visitor's own play/pause
   const [playing, setPlaying] = useState(false);
-  const [sound, setSound] = useState(false);
 
   useEffect(() => {
     const el = video.current;
@@ -42,7 +40,7 @@ export function Showreel() {
             ref={video}
             src="/showreel.mp4"
             poster="/showreel.jpg"
-            muted={!sound}
+            muted
             loop
             playsInline
             preload="metadata"
@@ -51,23 +49,6 @@ export function Showreel() {
             onPause={() => setPlaying(false)}
             className="h-full w-full object-cover"
           />
-          <button
-            type="button"
-            aria-label={sound ? "Turn sound off" : "Turn sound on"}
-            onClick={() => setSound(!sound)}
-            className="absolute right-16 bottom-3 flex h-11 w-11 items-center justify-center rounded-full bg-night/70 text-night-ink transition-colors hover:bg-night sm:right-[68px] sm:bottom-4"
-          >
-            <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden>
-              <path d="M0 4.5h3L7.5 1v12L3 9.5H0Z" fill="currentColor" />
-              <path
-                d={sound ? "M10.5 4.5q2 2.5 0 5M13 2q4 5 0 10" : "m11 4.5 5 5m0-5-5 5"}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
-            </svg>
-          </button>
           <button
             type="button"
             aria-label={playing ? "Pause video" : "Play video"}

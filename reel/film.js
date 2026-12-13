@@ -18,33 +18,6 @@ const X = 96; // left margin
 // The dot: centre, radius. The first and last frames must match for the loop.
 const DOT0 = [W / 2, H / 2, 300];
 
-const NOTES_AT = Array.from({ length: 9 }, (_, i) => 3.95 + i * 0.13), TOOLS_AT = [36, 36.5, 37, 37.5, 38];
-// [beat, label, sfx, opts]: the sound effects are synthesized from this list (no music).
-const HITS = [
-  [0.1, 'dot drops', 'pop', { pitch: 'D5' }], [0.35, 'from idea', 'whoosh', { len: 0.35 }], [1.75, 'dot hops', 'boing', { gain: 0.2 }], [2.3, 'to shipped', 'thud+click'],
-  [3.95, 'accent field', 'whoosh+sub', { len: 0.6 }],
-  ...NOTES_AT.map((b, i) => [b, 'note ' + i, 'tok', { pitch: [220, 247, 196, 262, 208, 233, 185, 277, 175][i], gain: 0.24, pan: [-0.6, 0, 0.6][i % 3] }]),
-  [6.4, 'notes sort', 'whoosh', { len: 0.3 }], [6.75, 'sorted', 'thud', { gain: 0.35 }],
-  [8.75, 'whip', 'whoosh', { len: 0.45 }], [9, 'design', 'click'],
-  [10, 'tiles', 'tok', { pitch: 330 }], [11.25, 'tiles', 'tok', { pitch: 392 }], [12, 'fills', 'pop+tick'], [12.5, 'tiles', 'tok', { pitch: 440 }], [13.4, 'pen click', 'click'],
-  [14.7, 'flip', 'whoosh', { len: 0.4 }], [14.9, 'typing code', 'type', { len: 1.6, n: 38 }],
-  [18.5, 'pull back', 'whoosh+thud', { len: 0.4 }], [19, 'browser', 'pop', { pitch: 'A4' }], [19.8, 'phone', 'boing', { gain: 0.22 }], [20.1, 'phone lands', 'thud', { gain: 0.3 }],
-  [21.5, 'wall', 'impact', { gain: 0.5 }], [23.7, 'whip', 'whoosh', { len: 0.5 }],
-  [24, 'agents', 'sub+click'], [26.6, 'sphere folds', 'riser', { len: 0.5, gain: 0.2 }], [26.65, 'prompt', 'pop'], [26.95, 'typing', 'type', { len: 0.95, n: 24 }],
-  [29, 'send', 'click+pop', { pitch: 'A5' }], [29.5, 'opens', 'whoosh', { len: 0.4 }], [29.8, 'agent', 'thud'],
-  [31.5, 'task 1', 'blip', { pitch: 'D5' }], [32.25, 'task 2', 'blip', { pitch: 'F#5' }], [33, 'task 3', 'blip', { pitch: 'A5' }],
-  [34, 'multiply', 'whoosh', { len: 0.7, from: 2400, to: 300 }], [34.75, 'whip', 'whoosh', { len: 0.4 }], [35, 'mcp', 'impact', { gain: 0.45 }],
-  ...TOOLS_AT.map((b, i) => [b, 'plug ' + i, 'thud+click', { gain: 0.4, pan: -0.6 + i * 0.3 }]),
-  [38.9, 'call', 'whoosh', { len: 0.35 }], [39, 'typing', 'type', { len: 0.45, n: 14 }], [40.1, 'booked', 'bell', { pitch: 'A5', gain: 0.2 }],
-  [40.85, 'whip', 'whoosh', { len: 0.45 }], [41.1, 'question', 'pop', { pitch: 'E5' }], [42.6, 'scan', 'whoosh', { len: 0.8, from: 500, to: 3000, gain: 0.22 }],
-  [43.4, 'page 1', 'tok', { pitch: 294 }], [43.56, 'page 2', 'tok', { pitch: 349 }], [43.72, 'page 3', 'tok', { pitch: 440 }], [44, 'answer', 'thud+pop'], [44.9, 'caption', 'click'],
-  [46.85, 'whip', 'whoosh', { len: 0.45 }], [47.1, 'evals', 'sub+click'], [47.2, 'cells flip', 'type', { len: 1, n: 30, gain: 0.16 }],
-  [48, 'pass', 'blip', { pitch: 'D5' }], [48.5, 'pass', 'blip', { pitch: 'D5' }], [49, 'fail', 'thud', { pitch: 130, gain: 0.5 }], [49.5, 'pass', 'blip', { pitch: 'D5' }], [50.75, 'fixed', 'click+bell', { pitch: 'A5', gain: 0.22 }],
-  [52.7, 'whip', 'whoosh', { len: 0.45 }], [53, 'bars', 'thud', { gain: 0.35 }], [54.5, 'climb', 'riser', { len: 0.7, gain: 0.2 }], [54.6, 'top', 'click'], [56.85, 'field', 'whoosh', { len: 0.5 }],
-  [57.35, 'discover', 'thud+tick'], [58, 'design', 'thud+tick'], [58.65, 'build', 'thud+tick'], [59.3, 'scale', 'thud+tick'],
-  [60.75, 'closes', 'whoosh', { len: 0.5, from: 2400, to: 400 }], [61.1, 'full stop', 'impact', { gain: 0.5 }], [65, 'loops', 'whoosh', { len: 0.4, gain: 0.18 }],
-];
-
 // ---------------------------------------------------------------- helpers
 const box = (ctx, x, y, w, h, r, color) => { rrect(ctx, x, y, w, h, r); ctx.fillStyle = color; ctx.fill(); };
 const disc = (ctx, x, y, r, color) => { if (r <= 0) return; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fillStyle = color; ctx.fill(); };
@@ -550,7 +523,6 @@ function drawLater(ctx, u) {
 
 M.film({
   fonts: [D(100), D(100, 300), D(100, 500), MONO(40)],
-  hits: HITS,
   draw(ctx, u) {
     const w = (a, b) => WP(prog(u, a, b));
     if (u < 4) sceneHook(ctx, u);

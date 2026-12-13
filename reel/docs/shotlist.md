@@ -1,6 +1,6 @@
 # Agency reel: shot list (v3)
 
-33 s · 120 bpm · 66 beats (1 beat = 0.5 s) · 16x9 · 60 fps · seamless loop · sound effects, no music
+33 s · 120 bpm · 66 beats (1 beat = 0.5 s) · 16x9 · 60 fps · silent, seamless loop
 
 Brief: a marketing hook, not a portfolio. It shows what the studio does (software, AI agents) and how
 it works (the process), in the spirit of the 14islands home reel. No client names, projects or figures.
