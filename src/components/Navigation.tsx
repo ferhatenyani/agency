@@ -103,17 +103,18 @@ export function PillNav() {
       initial={{ opacity: 0, y: 24 }}
       animate={ready ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}
-      className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 sm:bottom-5"
+      className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 sm:inset-x-auto sm:bottom-6 sm:left-1/2 sm:-translate-x-1/2"
     >
-      <ul className="flex items-center gap-0.5 rounded-full border border-white/10 bg-night/75 p-1 text-[14px] text-night-ink shadow-[0_12px_40px_-12px_rgb(0_0_0/0.5)] backdrop-blur-xl">
+      <ul className="grid grid-cols-4 items-stretch gap-1 rounded-[22px] border border-white/10 bg-night/80 p-1.5 text-night-ink shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)] backdrop-blur-xl sm:flex sm:rounded-full">
         {nav.map((item) => {
           const isActive = active === item.id;
+          const isCta = item.id === "contact";
           return (
             <li key={item.id} className="relative">
               {isActive && (
                 <motion.span
                   layoutId="pill-active"
-                  className="absolute inset-0 rounded-full bg-night-ink"
+                  className={`absolute inset-0 rounded-[16px] sm:rounded-full ${isCta ? "bg-lime" : "bg-night-ink"}`}
                   transition={{ type: "spring", stiffness: 420, damping: 36 }}
                 />
               )}
@@ -121,10 +122,11 @@ export function PillNav() {
                 href={`#${item.id}`}
                 onClick={scrollTo(item.id)}
                 aria-current={isActive ? "true" : undefined}
-                className={`relative block rounded-full px-4 py-2 transition-colors duration-300 ${
-                  isActive ? "text-night" : "hover:bg-white/10"
+                className={`relative flex h-14 flex-col items-center justify-center gap-1 rounded-[16px] text-[11px] font-medium tracking-[0.01em] transition-colors duration-300 active:scale-95 sm:h-12 sm:flex-row sm:gap-2 sm:rounded-full sm:px-6 sm:text-[15px] sm:font-normal ${
+                  isActive ? "text-night" : isCta ? "bg-lime/15 text-lime hover:bg-lime/25" : "hover:bg-white/10"
                 }`}
               >
+                <NavIcon id={item.id} />
                 {item.label}
               </a>
             </li>
@@ -132,5 +134,25 @@ export function PillNav() {
         })}
       </ul>
     </motion.nav>
+  );
+}
+
+/** Tiny pixel glyphs, drawn on a 5x5 grid to echo the pixel field. */
+const ICONS: Record<string, string[]> = {
+  services: ["11011", "11011", "00000", "11011", "11011"],
+  work: ["11100", "11100", "11111", "00111", "00111"],
+  process: ["10000", "11000", "11100", "11110", "11111"],
+  contact: ["11111", "10001", "11011", "10101", "11111"],
+};
+
+function NavIcon({ id }: { id: string }) {
+  const rows = ICONS[id];
+  if (!rows) return null;
+  return (
+    <svg width="15" height="15" viewBox="0 0 5 5" aria-hidden className="shrink-0 sm:hidden" shapeRendering="crispEdges">
+      {rows.flatMap((row, y) =>
+        [...row].map((c, x) => (c === "1" ? <rect key={`${x}-${y}`} x={x} y={y} width="0.86" height="0.86" fill="currentColor" /> : null)),
+      )}
+    </svg>
   );
 }

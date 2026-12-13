@@ -19,6 +19,25 @@ export const site = {
   ],
 };
 
+// Signal colours. Keep in sync with the --c-* tokens in globals.css.
+export const colors = {
+  orange: "#e2552b",
+  cobalt: "#2a44ff",
+  lime: "#d2f53c",
+  pink: "#ff8ccf",
+  sun: "#ffc23d",
+  navy: "#15183a",
+} as const;
+export type ColorKey = keyof typeof colors;
+
+// Pixel field (hero wave + section bands). Order = band order across the wave.
+export const pixelField = {
+  bands: ["navy", "cobalt", "sun", "orange", "pink", "lime"] as ColorKey[],
+  cell: { desktop: 16, mobile: 13 },
+  speed: 0.00012, // drift speed of the wave
+  cursorRadius: 120, // px, how far the cursor pushes pixels away
+};
+
 export const nav = [
   { id: "services", label: "Services" },
   { id: "work", label: "Work" },
@@ -26,10 +45,17 @@ export const nav = [
   { id: "contact", label: "Contact" },
 ] as const;
 
-export const services = [
+export const services: {
+  index: string;
+  title: string;
+  color: ColorKey;
+  summary: string;
+  tags: string[];
+}[] = [
   {
     index: "01",
     title: "Web",
+    color: "cobalt",
     summary:
       "Marketing sites, SaaS platforms and internal tools. Fast, accessible and built to be maintained.",
     tags: ["Next.js", "React", "Headless CMS", "Design systems"],
@@ -37,6 +63,7 @@ export const services = [
   {
     index: "02",
     title: "Mobile",
+    color: "pink",
     summary:
       "Native and cross-platform apps for iOS and Android, from first prototype to store release.",
     tags: ["React Native", "Swift", "Kotlin", "App Store launch"],
@@ -44,6 +71,7 @@ export const services = [
   {
     index: "03",
     title: "AI",
+    color: "lime",
     summary:
       "Assistants, agents and automations wired into your product and data, with evaluation built in.",
     tags: ["LLM apps", "RAG", "Agents", "Automation"],

@@ -1,13 +1,21 @@
 "use client";
 
 import { useLenis } from "lenis/react";
-import { site } from "@/content/site";
+import { useState } from "react";
+import { contactForm } from "@/content/contact";
+import { site, type ColorKey } from "@/content/site";
 import { openCookieSettings } from "../CookieConsent";
 import { LocalTime } from "../LocalTime";
+import { PixelField } from "../PixelField";
 import { Reveal, RevealLines } from "../Reveal";
+import { ContactForm } from "./ContactForm";
+
+// navy disappears on the night background, so the band skips it
+const NIGHT_BANDS: ColorKey[] = ["cobalt", "sun", "orange", "pink", "lime"];
 
 export function Contact() {
   const lenis = useLenis();
+  const [tint, setTint] = useState<ColorKey | null>(null);
 
   return (
     <footer className="bg-night text-night-ink">
@@ -24,34 +32,35 @@ export function Contact() {
             lines={[
               "Have a project",
               "in mind?",
-              <em key="cta" className="font-serif tracking-[-0.02em] text-accent">
+              <em key="cta" className="font-serif tracking-[-0.02em] text-lime">
                 Let&apos;s build it.
               </em>,
             ]}
           />
 
-          <div className="mt-[clamp(56px,8vw,112px)] grid grid-cols-12 gap-x-6 gap-y-10">
-            <Reveal className="col-span-12 lg:col-span-7">
+        </div>
+
+        {/* Pixel band picks up the colour of the last chosen need */}
+        <div className="my-[clamp(40px,6vw,88px)] h-[clamp(72px,9vw,128px)]">
+          <PixelField variant="band" tint={tint} seed={21} bands={NIGHT_BANDS} />
+        </div>
+
+        <div className="wrap">
+          <div className="grid grid-cols-12 gap-x-6 gap-y-14">
+            <div className="col-span-12 lg:col-span-9">
+              <p className="meta mb-6 text-night-mute">{contactForm.intro}</p>
+              <ContactForm onTint={setTint} />
+            </div>
+
+            <Reveal className="col-span-12 lg:col-span-3 lg:pt-12">
+              <p className="meta text-night-mute">Or just write</p>
               <a
                 href={`mailto:${site.email}`}
-                className="group inline-block text-[clamp(26px,3.6vw,56px)] leading-none font-light tracking-[-0.03em]"
+                className="group mt-2 inline-block text-[clamp(20px,1.8vw,26px)] leading-tight font-light tracking-[-0.02em]"
               >
                 {site.email}
-                <span className="mt-2 block h-px origin-left bg-night-ink/30 transition-transform duration-500 group-hover:bg-accent" />
+                <span className="mt-1 block h-px bg-night-ink/30 transition-colors duration-500 group-hover:bg-lime" />
               </a>
-              <div className="mt-8">
-                <a
-                  href={`mailto:${site.email}?subject=New%20project`}
-                  className="inline-flex items-center gap-3 rounded-full bg-night-ink py-2 pr-2 pl-5 text-[15px] text-night transition-colors duration-300 hover:bg-accent hover:text-night-ink"
-                >
-                  Start a project
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-night text-night-ink">
-                    <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden>
-                      <path d="M1 7h12M8 2l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                    </svg>
-                  </span>
-                </a>
-              </div>
             </Reveal>
 
             <Reveal delay={0.08} className="col-span-6 lg:col-span-2 lg:col-start-9">
@@ -105,7 +114,7 @@ export function Contact() {
       </div>
 
       {/* Giant wordmark, cropped at the bottom (Drexler) */}
-      <div aria-hidden className="overflow-hidden pb-24 sm:pb-20">
+      <div aria-hidden className="overflow-hidden pb-28 sm:pb-24">
         <RevealLines
           className="text-center text-[clamp(120px,30vw,520px)] leading-[0.78] font-light tracking-[-0.07em] text-night-ink select-none"
           lines={[

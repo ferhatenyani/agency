@@ -1,23 +1,34 @@
 "use client";
 
 import { useLenis } from "lenis/react";
+import { motion } from "motion/react";
 import { site } from "@/content/site";
+import { PixelField } from "../PixelField";
+import { useIntro } from "../Providers";
 import { Reveal, RevealLines } from "../Reveal";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function Hero() {
   const lenis = useLenis();
+  const { ready } = useIntro();
 
   return (
-    <section id="top" className="relative flex min-h-[86svh] flex-col justify-end pt-28 pb-[clamp(28px,5vh,56px)]">
+    <section id="top" className="relative flex min-h-[100svh] flex-col pt-20 pb-[clamp(88px,12vh,120px)] sm:pt-24">
       <div className="wrap">
-        {/* Intro block, offset right like 14islands */}
-        <div className="mb-[clamp(40px,9vh,112px)] grid grid-cols-12 gap-x-6">
-          <Reveal onLoad delay={0.55} className="col-span-12 sm:col-span-8 sm:col-start-5 lg:col-span-4 lg:col-start-7">
-            <p className="meta text-mute">{site.tagline}</p>
-            <p className="meta mt-1 max-w-[36ch]">
-              We design and build web platforms, mobile apps and AI products for teams that want
-              to ship.
-            </p>
+        {/* Spread mono line (Wild) */}
+        <Reveal onLoad delay={0.5}>
+          <p className="meta grid grid-cols-2 gap-y-1 font-mono sm:grid-cols-4">
+            <span>A product</span>
+            <span className="text-right sm:text-center">studio for</span>
+            <span className="sm:text-center">web, mobile</span>
+            <span className="text-right">&amp; AI teams</span>
+          </p>
+        </Reveal>
+
+        <div className="mt-6 grid grid-cols-12 gap-x-6 sm:mt-8">
+          <Reveal onLoad delay={0.6} className="col-span-12 sm:col-span-7 sm:col-start-6 lg:col-span-4 lg:col-start-9">
+            <p className="max-w-[40ch] text-[15px] leading-[1.45] text-ink/80">{site.description}</p>
             <a
               href="#contact"
               onClick={(e) => {
@@ -26,7 +37,7 @@ export function Hero() {
                 e.preventDefault();
                 lenis.scrollTo(el, { duration: 1.4 });
               }}
-              className="meta group mt-5 inline-flex items-center gap-2 border-b border-ink pb-0.5 hover:border-accent hover:text-accent"
+              className="meta group mt-4 inline-flex items-center gap-2 border-b border-ink pb-0.5 hover:border-orange hover:text-orange"
             >
               Start a project
               <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
@@ -34,36 +45,33 @@ export function Hero() {
               </span>
             </a>
           </Reveal>
-
-          {/* Detroit-style stacked service line */}
-          <Reveal onLoad delay={0.7} className="col-span-12 mt-8 sm:mt-0 lg:col-span-2 lg:col-start-11">
-            <p className="meta font-medium lg:text-right">
-              Web.
-              <br />
-              Mobile.
-              <br />
-              AI.
-            </p>
-          </Reveal>
         </div>
+      </div>
 
-        {/* Split headline with the dropped serif ampersand */}
+      {/* Full-bleed pixel ribbon. Clip reveal on load. */}
+      <motion.div
+        initial={{ clipPath: "inset(0% 100% 0% 0%)" }}
+        animate={ready ? { clipPath: "inset(0% 0% 0% 0%)" } : undefined}
+        transition={{ duration: 1.6, ease: EASE, delay: 0.25 }}
+        className="relative my-[clamp(16px,3vh,32px)] min-h-[26svh] flex-1 sm:min-h-[20svh]"
+      >
+        <PixelField variant="hero" className="absolute inset-0" />
+      </motion.div>
+
+      <div className="wrap">
         <h1 className="sr-only">Software and Intelligence: web, mobile and AI development studio</h1>
         <RevealLines
           onLoad
           delay={0.15}
           stagger={0.12}
-          className="text-[17vw] leading-[0.9] font-light tracking-[-0.05em] sm:text-[clamp(46px,12.4vw,224px)]"
+          className="text-[17.5vw] leading-[0.86] font-light tracking-[-0.055em] sm:text-[clamp(46px,12.4vw,224px)]"
           lines={[
-            <span key="l1" aria-hidden>
+            <span key="l1" aria-hidden className="flex items-baseline justify-between">
               Software
+              <span className="font-serif text-[0.62em] italic tracking-normal text-cobalt sm:hidden">&amp;</span>
             </span>,
-            <span
-              key="l2"
-              aria-hidden
-              className="flex flex-col items-start sm:flex-row sm:items-baseline sm:justify-between sm:gap-[0.15em]"
-            >
-              <span className="font-serif text-[0.62em] leading-[1.1] italic tracking-normal text-mute sm:translate-y-[0.08em] sm:leading-none">
+            <span key="l2" aria-hidden className="flex items-baseline sm:justify-between sm:gap-[0.15em]">
+              <span className="hidden font-serif text-[0.62em] leading-none italic tracking-normal text-cobalt sm:inline sm:translate-y-[0.08em]">
                 &amp;
               </span>
               <span>Intelligence</span>
