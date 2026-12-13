@@ -2,13 +2,11 @@
 
 import { useState } from "react";
 import { colors, services } from "@/content/site";
-import { PixelCover } from "../pixels/PixelCover";
 import { Reveal, RevealLines } from "../Reveal";
 
 /**
- * Numbered service rows. Each row owns a signal colour that floods in as square
- * pixels from the cursor entry point (the reel's wipe) and drains toward the
- * exit point. Touch: tap toggles.
+ * Numbered service rows. Each row owns a signal colour; hovering a row nudges
+ * its title. Touch: tap toggles.
  */
 export function Services() {
   return (
@@ -46,18 +44,16 @@ function ServiceRow({ service: s }: { service: (typeof services)[number] }) {
       onPointerEnter={(e) => e.pointerType === "mouse" && setOn(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setOn(false)}
       onClick={() => {
-        // touch: a tap toggles (the pixel flood toggles itself too)
+        // touch: a tap toggles
         if (!window.matchMedia("(hover: hover)").matches) setOn((v) => !v);
       }}
     >
-      {/* pixel flood from the cursor entry point, drains toward the exit */}
-      <PixelCover color={colors[s.color]} hover="flood" cell={22} />
       <div className="relative grid grid-cols-12 items-start gap-x-6 gap-y-4 py-[clamp(24px,3.2vw,48px)]">
         <span className="col-span-2 flex items-center gap-2 pt-[0.6em] font-mono text-[12px] md:col-span-1">
           <span
             aria-hidden
-            className="h-2.5 w-2.5 transition-transform duration-500"
-            style={{ background: colors[s.color], scale: on ? 0 : 1 }}
+            className="h-2.5 w-2.5"
+            style={{ background: colors[s.color] }}
           />
           <span className={on ? "" : "text-mute"}>{s.index}</span>
         </span>

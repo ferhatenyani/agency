@@ -2,17 +2,14 @@
 
 import { useLenis } from "lenis/react";
 import { site } from "@/content/site";
-import { PixelCurtain } from "../pixels/PixelCurtain";
-import { PixelMosaic } from "../pixels/PixelMosaic";
-import { useIntro } from "../Providers";
+import { PixelField } from "../PixelField";
 import { Reveal, RevealLines } from "../Reveal";
 
 export function Hero() {
   const lenis = useLenis();
-  const { ready } = useIntro();
 
   return (
-    <section id="top" className="relative flex min-h-[100svh] flex-col pt-20 sm:pt-24">
+    <section id="top" className="relative flex min-h-[100svh] flex-col pt-20 pb-[clamp(88px,12vh,120px)] sm:pt-24">
       <div className="wrap">
         {/* Spread mono line (Wild) */}
         <Reveal onLoad delay={0.5}>
@@ -46,12 +43,12 @@ export function Hero() {
         </div>
       </div>
 
-      {/* Pixel mosaic: wipes in on load, out on scroll; hover lens, click ripple */}
-      <div className="relative mt-[clamp(16px,3vh,32px)] min-h-[30svh] flex-1 sm:min-h-[24svh]">
-        <PixelMosaic start={ready} className="absolute inset-0" />
+      {/* Full-bleed pixel ribbon: static, reacts only to hover (push + trail) and press (ripple) */}
+      <div className="relative my-[clamp(16px,3vh,32px)] min-h-[26svh] flex-1 sm:min-h-[20svh]">
+        <PixelField variant="hero" className="absolute inset-0" />
       </div>
 
-      <div className="wrap mt-[clamp(16px,3vh,32px)]">
+      <div className="wrap">
         <h1 className="sr-only">Software and Intelligence: web, mobile and AI development studio</h1>
         <RevealLines
           onLoad
@@ -71,11 +68,6 @@ export function Hero() {
             </span>,
           ]}
         />
-      </div>
-
-      {/* Scroll-scrubbed pixel curtain down into the dark showreel band */}
-      <div className="mt-[clamp(24px,4vh,48px)] h-[clamp(110px,14vw,220px)]">
-        <PixelCurtain mode="cover" seed={3} />
       </div>
     </section>
   );

@@ -30,10 +30,11 @@ export const colors = {
 } as const;
 export type ColorKey = keyof typeof colors;
 
-// Pixel wipes (hero mosaic, section curtains, card reveals). See components/pixels/.
-export const pixels = {
-  palette: ["sky", "mint", "sun", "tomato", "lime"] as ColorKey[], // diagonal band order
-  cell: { desktop: 22, mobile: 16 },
+// Pixel ribbon (hero + section bands). Order = band order across the ribbon.
+export const pixelField = {
+  bands: ["#15183a", "#2a44ff", "#ffc23d", "#e2552b", "#ff8ccf", "#d2f53c"], // navy, cobalt, sun, orange, pink, lime
+  cell: { desktop: 16, mobile: 13 },
+  cursorRadius: 120, // px, how far the cursor pushes pixels away
 };
 
 export const nav = [

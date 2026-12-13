@@ -5,7 +5,6 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { projects, type Project } from "@/content/projects";
 import { colors } from "@/content/site";
-import { PixelCover } from "../pixels/PixelCover";
 import { Reveal, RevealLines } from "../Reveal";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -113,8 +112,6 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             )}
           </div>
         </motion.div>
-        {/* pixel reveal on first view, pixel trail under the cursor, ripple on press */}
-        <PixelCover color={color} reveal hover="trail" />
         <span className="meta absolute top-3 left-3 rounded-full bg-paper/90 px-2.5 py-1 font-mono text-ink backdrop-blur">
           ({String(index + 1).padStart(2, "0")}){project.concept ? " Concept" : ""}
         </span>
