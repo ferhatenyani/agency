@@ -8,8 +8,8 @@ const fmt = (s: number) => `00:${String(Math.floor(s)).padStart(2, "0")}`;
 
 /**
  * Dark band under the hero (14islands). The frame grows to full width as it
- * scrolls in. The reel is rendered from the Remotion project in /video
- * (`npm run render:reel` there writes /public/showreel.*).
+ * scrolls in. The reel (/public/showreel.mp4) comes from the HyperFrames film
+ * on the feat/showreel-video branch (reel/), commit f428587. It is silent.
  * Autoplays muted while on screen; stays paused for reduced motion.
  */
 export function Showreel() {
@@ -17,6 +17,7 @@ export function Showreel() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const userPaused = useRef(false);
 
   useEffect(() => {
@@ -55,33 +56,34 @@ export function Showreel() {
       <div className="wrap pt-[clamp(20px,3vw,40px)] pb-[var(--section-y)]">
         <motion.div
           style={{ scale, borderRadius: radius }}
-          className="placeholder-grid relative aspect-[4/3] w-full origin-top overflow-hidden sm:aspect-video"
+          className="placeholder-grid relative aspect-video w-full origin-top overflow-hidden"
         >
           <video
             ref={videoRef}
-            className="absolute inset-0 h-full w-full object-cover object-[0%_50%] sm:object-center"
-            poster="/showreel-poster.jpg"
+            className="absolute inset-0 h-full w-full object-cover"
+            poster="/showreel.jpg"
             muted
             loop
             playsInline
             preload="metadata"
+            onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
             onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
-            aria-label="Showreel: four concept projects"
+            aria-label="Our process, from idea to shipped: discover, design, build, AI agents with MCP, RAG and evals, scale"
           >
-            <source src="/showreel.webm" type="video/webm" />
+            {/* MP4 only: a WebM that fails to decode blocks the fallback in Chrome */}
             <source src="/showreel.mp4" type="video/mp4" />
           </video>
           <motion.div style={{ y: labelY }} className="pointer-events-none absolute inset-0 flex items-end justify-between p-3 sm:p-5">
-            <span className="meta rounded-full bg-night/70 px-3 py-1.5 font-mono text-night-ink backdrop-blur">(Reel) Concepts</span>
+            <span className="meta rounded-full bg-night/70 px-3 py-1.5 font-mono text-night-ink backdrop-blur">(Reel) Process</span>
             <button
               type="button"
               onClick={toggle}
               className="pointer-events-auto flex min-h-11 items-center gap-2.5 rounded-full bg-night/70 py-1.5 pr-4 pl-1.5 font-mono text-[12px] text-night-ink backdrop-blur transition-colors hover:bg-night"
               aria-label={playing ? "Pause showreel" : "Play showreel"}
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-navy">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-ink">
                 {playing ? (
                   <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden>
                     <path d="M0 0h3.5v12H0zM6.5 0H10v12H6.5z" fill="currentColor" />
@@ -92,7 +94,7 @@ export function Showreel() {
                   </svg>
                 )}
               </span>
-              {fmt(time)} / 00:20
+              {fmt(time)} / {fmt(duration || 33)}
             </button>
           </motion.div>
         </motion.div>

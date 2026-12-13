@@ -5,9 +5,8 @@ import { colors, services } from "@/content/site";
 import { Reveal, RevealLines } from "../Reveal";
 
 /**
- * Numbered service rows. Each row owns a signal colour that blooms out of the
- * cursor (or the tap point on touch) like a drop of ink, and drains back out
- * toward where the pointer left.
+ * Numbered service rows. Each row owns a signal colour; hovering a row nudges
+ * its title. Touch: tap toggles.
  */
 export function Services() {
   return (
@@ -38,50 +37,23 @@ export function Services() {
 
 function ServiceRow({ service: s }: { service: (typeof services)[number] }) {
   const [on, setOn] = useState(false);
-  const [origin, setOrigin] = useState({ x: "50%", y: "50%" });
-  const dark = s.color === "cobalt" || s.color === "navy";
-
-  const place = (e: React.PointerEvent<HTMLLIElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    setOrigin({ x: `${e.clientX - r.left}px`, y: `${e.clientY - r.top}px` });
-  };
 
   return (
     <li
       className="relative cursor-default overflow-hidden border-t border-line"
-      onPointerEnter={(e) => {
-        if (e.pointerType !== "mouse") return;
-        place(e);
-        setOn(true);
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOn(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && setOn(false)}
+      onClick={() => {
+        // touch: a tap toggles
+        if (!window.matchMedia("(hover: hover)").matches) setOn((v) => !v);
       }}
-      onPointerLeave={(e) => {
-        if (e.pointerType !== "mouse") return;
-        place(e);
-        setOn(false);
-      }}
-      onClick={(e) => {
-        // touch: tap toggles the bloom from the tap point
-        if (window.matchMedia("(hover: hover)").matches) return;
-        const r = e.currentTarget.getBoundingClientRect();
-        setOrigin({ x: `${e.clientX - r.left}px`, y: `${e.clientY - r.top}px` });
-        setOn((v) => !v);
-      }}
-      style={{ color: on && dark ? "var(--paper)" : undefined, transition: "color 400ms" }}
     >
-      <span
-        aria-hidden
-        className="absolute inset-0 transition-[clip-path] duration-700 ease-[var(--ease-out)]"
-        style={{
-          background: colors[s.color],
-          clipPath: `circle(${on ? "150%" : "0%"} at ${origin.x} ${origin.y})`,
-        }}
-      />
       <div className="relative grid grid-cols-12 items-start gap-x-6 gap-y-4 py-[clamp(24px,3.2vw,48px)]">
         <span className="col-span-2 flex items-center gap-2 pt-[0.6em] font-mono text-[12px] md:col-span-1">
           <span
             aria-hidden
-            className="h-2.5 w-2.5 transition-transform duration-500"
-            style={{ background: colors[s.color], scale: on ? 0 : 1 }}
+            className="h-2.5 w-2.5"
+            style={{ background: colors[s.color] }}
           />
           <span className={on ? "" : "text-mute"}>{s.index}</span>
         </span>

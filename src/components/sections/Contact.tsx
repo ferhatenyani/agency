@@ -3,7 +3,7 @@
 import { useLenis } from "lenis/react";
 import { useState } from "react";
 import { contactForm } from "@/content/contact";
-import { site, type ColorKey } from "@/content/site";
+import { colors, pixelField, site, type ColorKey } from "@/content/site";
 import { openCookieSettings } from "../CookieConsent";
 import { LocalTime } from "../LocalTime";
 import { PixelField } from "../PixelField";
@@ -11,7 +11,7 @@ import { Reveal, RevealLines } from "../Reveal";
 import { ContactForm } from "./ContactForm";
 
 // navy disappears on the night background, so the band skips it
-const NIGHT_BANDS: ColorKey[] = ["cobalt", "sun", "orange", "pink", "lime"];
+const NIGHT_BANDS = pixelField.bands.slice(1);
 
 export function Contact() {
   const lenis = useLenis();
@@ -42,7 +42,7 @@ export function Contact() {
 
         {/* Pixel band picks up the colour of the last chosen need */}
         <div className="my-[clamp(40px,6vw,88px)] h-[clamp(72px,9vw,128px)]">
-          <PixelField variant="band" tint={tint} seed={21} bands={NIGHT_BANDS} />
+          <PixelField variant="band" tint={tint ? colors[tint] : null} seed={21} bands={NIGHT_BANDS} />
         </div>
 
         <div className="wrap">

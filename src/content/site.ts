@@ -21,20 +21,19 @@ export const site = {
 
 // Signal colours. Keep in sync with the --c-* tokens in globals.css.
 export const colors = {
-  orange: "#e2552b",
-  cobalt: "#2a44ff",
-  lime: "#d2f53c",
-  pink: "#ff8ccf",
-  sun: "#ffc23d",
-  navy: "#15183a",
+  tomato: "#ff5436",
+  sun: "#ffc92e",
+  lime: "#c6f432",
+  sky: "#39a7ff",
+  mint: "#3ee0a0",
+  ink: "#0e0e0d",
 } as const;
 export type ColorKey = keyof typeof colors;
 
-// Pixel field (hero wave + section bands). Order = band order across the wave.
+// Pixel ribbon (hero + section bands). Order = band order across the ribbon.
 export const pixelField = {
-  bands: ["navy", "cobalt", "sun", "orange", "pink", "lime"] as ColorKey[],
+  bands: ["#15183a", "#2a44ff", "#ffc23d", "#e2552b", "#ff8ccf", "#d2f53c"], // navy, cobalt, sun, orange, pink, lime
   cell: { desktop: 16, mobile: 13 },
-  speed: 0.00012, // drift speed of the wave
   cursorRadius: 120, // px, how far the cursor pushes pixels away
 };
 
@@ -55,7 +54,7 @@ export const services: {
   {
     index: "01",
     title: "Web",
-    color: "cobalt",
+    color: "sky",
     summary:
       "Marketing sites, SaaS platforms and internal tools. Fast, accessible and built to be maintained.",
     tags: ["Next.js", "React", "Headless CMS", "Design systems"],
@@ -63,7 +62,7 @@ export const services: {
   {
     index: "02",
     title: "Mobile",
-    color: "pink",
+    color: "mint",
     summary:
       "Native and cross-platform apps for iOS and Android, from first prototype to store release.",
     tags: ["React Native", "Swift", "Kotlin", "App Store launch"],

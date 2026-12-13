@@ -10,12 +10,11 @@ export const C = {
   ink: "#0e0e0d",
   mute: "#8b8a85",
   night: "#0c0c0b",
-  orange: "#e2552b",
-  cobalt: "#2a44ff",
-  lime: "#d2f53c",
-  pink: "#ff8ccf",
-  sun: "#ffc23d",
-  navy: "#15183a",
+  tomato: "#ff5436",
+  sky: "#39a7ff",
+  lime: "#c6f432",
+  mint: "#3ee0a0",
+  sun: "#ffc92e",
 } as const;
 export type ColorName = keyof typeof C;
 
@@ -37,8 +36,8 @@ export type Project = {
 };
 
 export const PROJECTS: Project[] = [
-  { slug: "halden", client: "Halden", title: "Banking platform for small businesses", tags: ["Web", "Design system"], bg: "cobalt", fg: "paper" },
-  { slug: "orbit", client: "Orbit Run", title: "Training app for trail runners", tags: ["iOS", "Android"], bg: "pink", fg: "navy" },
-  { slug: "lumen", client: "Lumen", title: "Research assistant for legal teams", tags: ["AI", "Web"], bg: "lime", fg: "navy" },
-  { slug: "fieldnote", client: "Fieldnote", title: "Ops dashboard for a logistics fleet", tags: ["Web", "Automation"], bg: "sun", fg: "navy" },
+  { slug: "halden", client: "Halden", title: "Banking platform for small businesses", tags: ["Web", "Design system"], bg: "sky", fg: "ink" },
+  { slug: "orbit", client: "Orbit Run", title: "Training app for trail runners", tags: ["iOS", "Android"], bg: "mint", fg: "ink" },
+  { slug: "lumen", client: "Lumen", title: "Research assistant for legal teams", tags: ["AI", "Web"], bg: "lime", fg: "ink" },
+  { slug: "fieldnote", client: "Fieldnote", title: "Ops dashboard for a logistics fleet", tags: ["Web", "Automation"], bg: "sun", fg: "ink" },
 ];

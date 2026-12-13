@@ -26,7 +26,7 @@ async function submitContact(payload: ContactPayload): Promise<{ ok: boolean }> 
   return { ok: true };
 }
 
-const onDark = (c: ColorKey) => c === "cobalt" || c === "navy" || c === "orange";
+const onDark = (c: ColorKey) => c === "ink";
 
 /** "Mad-lib" sentence form: the form reads like a message you'd write anyway. */
 export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void }) {
@@ -156,7 +156,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
                   );
                 })}
               </div>
-              {errors.needs && <p className="meta mt-2 text-orange">{errors.needs}</p>}
+              {errors.needs && <p className="meta mt-2 text-tomato">{errors.needs}</p>}
             </fieldset>
 
             <fieldset className="mt-5 text-night-ink">
@@ -198,7 +198,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
               .
             </p>
             {(errors.name || errors.email) && (
-              <p className="meta mt-1 text-orange">Missing: {[errors.name, errors.email].filter(Boolean).join(", ")}</p>
+              <p className="meta mt-1 text-tomato">Missing: {[errors.name, errors.email].filter(Boolean).join(", ")}</p>
             )}
 
             <label className="mt-6 block">
@@ -215,8 +215,8 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
             <button
               type="submit"
               disabled={status === "sending"}
-              className="group/send relative mt-8 flex w-full items-center justify-between overflow-hidden rounded-full py-2 pr-2 pl-[0.8em] text-left text-[clamp(32px,5vw,72px)] leading-none font-light tracking-[-0.04em] text-navy transition-transform duration-300 active:scale-[0.98] sm:w-auto sm:min-w-[min(560px,100%)]"
-              style={{ background: colors[tint] === colors.cobalt ? colors.lime : colors[tint] }}
+              className="group/send relative mt-8 flex w-full items-center justify-between overflow-hidden rounded-full py-2 pr-2 pl-[0.8em] text-left text-[clamp(32px,5vw,72px)] leading-none font-light tracking-[-0.04em] text-ink transition-transform duration-300 active:scale-[0.98] sm:w-auto sm:min-w-[min(560px,100%)]"
+              style={{ background: colors[tint] }}
             >
               <span
                 aria-hidden
@@ -225,7 +225,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
               <span className="relative py-[0.2em]">
                 {status === "sending" ? `${contactForm.sending}…` : contactForm.submit}
               </span>
-              <span className="relative flex aspect-square h-[1.4em] items-center justify-center rounded-full bg-navy text-night-ink">
+              <span className="relative flex aspect-square h-[1.4em] items-center justify-center rounded-full bg-ink text-night-ink">
                 <svg
                   width="0.5em"
                   height="0.5em"

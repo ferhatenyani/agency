@@ -13,11 +13,11 @@ export const REEL_DURATION = INTRO + SCENE * PROJECTS.length + OUTRO; // 600 = 2
 export const Reel: React.FC = () => {
   const cuts = [INTRO, ...PROJECTS.map((_, i) => INTRO + SCENE * (i + 1))];
   const wipeColors: ColorName[][] = [
-    ["navy", "cobalt", "sun"],
-    ["cobalt", "pink", "orange"],
-    ["pink", "lime", "navy"],
-    ["lime", "sun", "orange"],
-    ["sun", "navy", "pink"],
+    ["ink", "sky", "sun"],
+    ["sky", "mint", "tomato"],
+    ["mint", "lime", "ink"],
+    ["lime", "sun", "tomato"],
+    ["sun", "ink", "mint"],
   ];
 
   return (

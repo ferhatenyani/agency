@@ -90,14 +90,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   const color = colors[project.color];
   const content = (
     <>
-      <motion.div
-        initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
-        whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
-        viewport={{ once: true, margin: "0px 0px -15% 0px" }}
-        transition={{ duration: 1.2, ease: EASE }}
-        className="relative aspect-[4/5] overflow-hidden rounded-[6px] md:aspect-[4/3]"
-        style={{ background: color }}
-      >
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[6px] md:aspect-[4/3]" style={{ background: color }}>
         <motion.div
           initial={{ scale: 1.25 }}
           whileInView={{ scale: 1 }}
@@ -122,7 +115,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         <span className="meta absolute top-3 left-3 rounded-full bg-paper/90 px-2.5 py-1 font-mono text-ink backdrop-blur">
           ({String(index + 1).padStart(2, "0")}){project.concept ? " Concept" : ""}
         </span>
-      </motion.div>
+      </div>
 
       <div className="mt-4 flex items-start justify-between gap-4">
         <div>

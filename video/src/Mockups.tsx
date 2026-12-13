@@ -30,7 +30,7 @@ export const HaldenUI: React.FC<{ at?: number }> = ({ at }) => {
   return (
     <div style={{ width: 1120, height: 720, ...card, overflow: "hidden", fontFamily: sans, color: C.ink, display: "flex", flexDirection: "column" }}>
       <div style={{ height: 44, background: C.paper2, display: "flex", alignItems: "center", gap: 8, padding: "0 16px" }}>
-        {[C.orange, C.sun, C.lime].map((c) => (
+        {[C.tomato, C.sun, C.lime].map((c) => (
           <div key={c} style={{ width: 12, height: 12, borderRadius: 6, background: c }} />
         ))}
         <div style={{ marginLeft: 24, flex: 1, maxWidth: 420, height: 26, borderRadius: 13, background: "#fff", fontFamily: mono, fontSize: 13, color: C.mute, display: "flex", alignItems: "center", padding: "0 14px" }}>
@@ -38,7 +38,7 @@ export const HaldenUI: React.FC<{ at?: number }> = ({ at }) => {
         </div>
       </div>
       <div style={{ flex: 1, display: "flex" }}>
-        <div style={{ width: 200, background: C.navy, color: "#fff", padding: 24, display: "flex", flexDirection: "column", gap: 18, fontSize: 16 }}>
+        <div style={{ width: 200, background: C.ink, color: "#fff", padding: 24, display: "flex", flexDirection: "column", gap: 18, fontSize: 16 }}>
           <div style={{ fontSize: 22, fontWeight: 500, marginBottom: 18 }}>halden</div>
           {["Overview", "Payments", "Invoices", "Cards", "Team"].map((l, i) => (
             <div key={l} style={{ opacity: i === 0 ? 1 : 0.55, display: "flex", alignItems: "center", gap: 10 }}>
@@ -53,12 +53,12 @@ export const HaldenUI: React.FC<{ at?: number }> = ({ at }) => {
             <div style={{ fontSize: 64, fontWeight: 300, letterSpacing: "-0.04em", lineHeight: 1 }}>
               €{balance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>
-            <div style={{ background: C.cobalt, color: "#fff", borderRadius: 999, padding: "12px 22px", fontSize: 16 }}>New payment</div>
+            <div style={{ background: C.sky, color: "#fff", borderRadius: 999, padding: "12px 22px", fontSize: 16 }}>New payment</div>
           </div>
           <div style={{ ...card, padding: 20, height: 210 }}>
             <svg width="100%" height="170" viewBox="0 0 640 170" preserveAspectRatio="none">
-              <path d={line} fill="none" stroke={C.cobalt} strokeWidth={4} pathLength={1} strokeDasharray={1} strokeDashoffset={draw} />
-              <path d={`${line} L640 170 L0 170 Z`} fill={C.cobalt} opacity={interpolate(t, [50, 80], [0, 0.08], clamp)} />
+              <path d={line} fill="none" stroke={C.sky} strokeWidth={4} pathLength={1} strokeDasharray={1} strokeDashoffset={draw} />
+              <path d={`${line} L640 170 L0 170 Z`} fill={C.sky} opacity={interpolate(t, [50, 80], [0, 0.08], clamp)} />
             </svg>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -104,7 +104,7 @@ export const OrbitUI: React.FC<{ at?: number }> = ({ at }) => {
   return (
     <div style={{ display: "flex", gap: 48, alignItems: "flex-start", fontFamily: sans }}>
       <Phone style={{ rotate: `${interpolate(t, [0, 40], [-14, -6], { ...clamp, easing: EASE })}deg`, translate: `0px ${interpolate(t, [0, 40], [120, 40], { ...clamp, easing: EASE })}px` }}>
-        <div style={{ position: "absolute", inset: 0, background: C.navy, color: "#fff", padding: "70px 28px 28px" }}>
+        <div style={{ position: "absolute", inset: 0, background: C.ink, color: "#fff", padding: "70px 28px 28px" }}>
           <div style={{ fontFamily: mono, fontSize: 13, opacity: 0.6 }}>SAT • LONG RUN</div>
           <div style={{ fontSize: 72, fontWeight: 300, letterSpacing: "-0.04em", marginTop: 6 }}>
             {km.toFixed(1)}
@@ -114,7 +114,7 @@ export const OrbitUI: React.FC<{ at?: number }> = ({ at }) => {
             {Array.from({ length: 9 }).map((_, i) => (
               <path key={i} d={`M0 ${60 + i * 48} Q 180 ${30 + i * 52} 360 ${70 + i * 44}`} stroke="#ffffff14" fill="none" />
             ))}
-            <path d={route} stroke={C.pink} strokeWidth={7} strokeLinecap="round" fill="none" pathLength={1} strokeDasharray={1} strokeDashoffset={interpolate(t, [8, 70], [1, 0], { ...clamp, easing: EASE })} />
+            <path d={route} stroke={C.mint} strokeWidth={7} strokeLinecap="round" fill="none" pathLength={1} strokeDasharray={1} strokeDashoffset={interpolate(t, [8, 70], [1, 0], { ...clamp, easing: EASE })} />
             <circle cx={330} cy={80} r={interpolate(t, [66, 76], [0, 12], clamp)} fill={C.lime} />
           </svg>
         </div>
@@ -124,12 +124,12 @@ export const OrbitUI: React.FC<{ at?: number }> = ({ at }) => {
           <div style={{ fontSize: 34, fontWeight: 400, letterSpacing: "-0.03em" }}>This week</div>
           <div style={{ display: "flex", alignItems: "flex-end", gap: 10, height: 180, marginTop: 24 }}>
             {[0.4, 0.7, 0.25, 0.9, 0.5, 1, 0.3].map((h, i) => (
-              <div key={i} style={{ flex: 1, height: `${interpolate(t, [20 + i * 3, 50 + i * 3], [0, h * 100], { ...clamp, easing: EASE })}%`, background: i === 5 ? C.pink : C.navy, borderRadius: 4 }} />
+              <div key={i} style={{ flex: 1, height: `${interpolate(t, [20 + i * 3, 50 + i * 3], [0, h * 100], { ...clamp, easing: EASE })}%`, background: i === 5 ? C.mint : C.ink, borderRadius: 4 }} />
             ))}
           </div>
           {["Hill repeats • 6×400m", "Easy • 8 km", "Long run • 21 km"].map((l, i) => (
             <div key={l} style={{ marginTop: 14, background: "#fff", borderRadius: 18, padding: "18px 18px", fontSize: 18, display: "flex", alignItems: "center", gap: 12, opacity: interpolate(t, [36 + i * 6, 50 + i * 6], [0, 1], clamp) }}>
-              <div style={{ width: 12, height: 12, background: [C.orange, C.lime, C.pink][i] }} />
+              <div style={{ width: 12, height: 12, background: [C.tomato, C.lime, C.mint][i] }} />
               {l}
             </div>
           ))}
@@ -147,7 +147,7 @@ export const LumenUI: React.FC<{ at?: number }> = ({ at }) => {
   const t = useT(at);
   const chars = Math.floor(interpolate(t, [28, 88], [0, ANSWER.length], clamp));
   return (
-    <div style={{ width: 1080, height: 700, ...card, background: C.navy, color: "#fff", fontFamily: sans, padding: 40, display: "flex", flexDirection: "column", gap: 26, overflow: "hidden" }}>
+    <div style={{ width: 1080, height: 700, ...card, background: C.ink, color: "#fff", fontFamily: sans, padding: 40, display: "flex", flexDirection: "column", gap: 26, overflow: "hidden" }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontFamily: mono, fontSize: 14, opacity: 0.6 }}>
         <span>LUMEN / MATTER 2291</span>
         <span>3 SOURCES</span>
@@ -169,7 +169,7 @@ export const LumenUI: React.FC<{ at?: number }> = ({ at }) => {
       <div style={{ display: "flex", gap: 18 }}>
         <div style={{ width: 40, height: 40, background: C.lime, flexShrink: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 3, padding: 6 }}>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} style={{ background: C.navy, opacity: (Math.floor(t / 4) + i) % 3 === 0 && chars < ANSWER.length ? 1 : 0.15 }} />
+            <div key={i} style={{ background: C.ink, opacity: (Math.floor(t / 4) + i) % 3 === 0 && chars < ANSWER.length ? 1 : 0.15 }} />
           ))}
         </div>
         <div style={{ fontSize: 34, lineHeight: 1.35, fontWeight: 300, letterSpacing: "-0.015em" }}>
@@ -212,7 +212,7 @@ export const FieldnoteUI: React.FC<{ at?: number }> = ({ at }) => {
           </div>
         </div>
       ))}
-      <div style={{ ...card, gridColumn: "1 / 3", background: C.navy, position: "relative", overflow: "hidden" }}>
+      <div style={{ ...card, gridColumn: "1 / 3", background: C.ink, position: "relative", overflow: "hidden" }}>
         <svg width="100%" height="100%" viewBox="0 0 700 420" preserveAspectRatio="xMidYMid slice">
           {Array.from({ length: 30 }).map((_, x) =>
             Array.from({ length: 18 }).map((__, y) => <rect key={`${x}-${y}`} x={x * 24} y={y * 24} width={2} height={2} fill="#ffffff22" />),
@@ -220,7 +220,7 @@ export const FieldnoteUI: React.FC<{ at?: number }> = ({ at }) => {
           {paths.map((d, i) => (
             <g key={i}>
               <path d={d} stroke="#ffffff30" strokeWidth={3} fill="none" />
-              <path d={d} stroke={[C.sun, C.pink, C.lime][i]} strokeWidth={4} fill="none" pathLength={1} strokeDasharray={1} strokeDashoffset={interpolate(t, [10 + i * 6, 80 + i * 6], [1, 0.25 + i * 0.15], { ...clamp, easing: EASE })} />
+              <path d={d} stroke={[C.sun, C.mint, C.lime][i]} strokeWidth={4} fill="none" pathLength={1} strokeDasharray={1} strokeDashoffset={interpolate(t, [10 + i * 6, 80 + i * 6], [1, 0.25 + i * 0.15], { ...clamp, easing: EASE })} />
             </g>
           ))}
         </svg>
@@ -230,7 +230,7 @@ export const FieldnoteUI: React.FC<{ at?: number }> = ({ at }) => {
         <div style={{ fontFamily: mono, fontSize: 13, color: C.mute }}>DELIVERIES / DAY</div>
         <div style={{ flex: 1, display: "flex", alignItems: "flex-end", gap: 8, marginTop: 16 }}>
           {[0.5, 0.62, 0.48, 0.8, 0.72, 0.95, 0.88].map((h, i) => (
-            <div key={i} style={{ flex: 1, height: `${interpolate(t, [24 + i * 3, 56 + i * 3], [0, h * 100], { ...clamp, easing: EASE })}%`, background: i === 5 ? C.sun : C.navy }} />
+            <div key={i} style={{ flex: 1, height: `${interpolate(t, [24 + i * 3, 56 + i * 3], [0, h * 100], { ...clamp, easing: EASE })}%`, background: i === 5 ? C.sun : C.ink }} />
           ))}
         </div>
       </div>

@@ -6,11 +6,11 @@ import type { ColorKey } from "./site";
 export const contactForm = {
   intro: "Tell us about it",
   needs: [
-    { id: "web", label: "a website", color: "cobalt" },
+    { id: "web", label: "a website", color: "sky" },
     { id: "platform", label: "a web platform", color: "sun" },
-    { id: "mobile", label: "a mobile app", color: "pink" },
+    { id: "mobile", label: "a mobile app", color: "mint" },
     { id: "ai", label: "an AI product", color: "lime" },
-    { id: "design", label: "a design system", color: "orange" },
+    { id: "design", label: "a design system", color: "tomato" },
   ] as { id: string; label: string; color: ColorKey }[],
   budgets: ["< 20k", "20 – 50k", "50 – 100k", "100k +", "Not sure yet"],
   submit: "Send it",

@@ -1,24 +1,25 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { colors, pixelField, type ColorKey } from "@/content/site";
+import { pixelField } from "@/content/site";
 
 /**
  * Pixel ribbon (after craft.wild.as, rebuilt for this site).
- * A noise-driven ribbon of square pixels, quantised into the signal colours,
- * with a dithered, eroding edge. The cursor pushes pixels aside and leaves a
- * short colour trail; a tap sends a ripple; scroll shifts the wave phase.
+ * A noise-shaped ribbon of square pixels, quantised into colour bands, with a
+ * dithered, eroding edge. The shape is fixed: nothing moves on load or scroll.
+ * Only interaction animates it: the cursor pushes pixels aside and leaves a
+ * short colour trail, and a press sends a ripple. The canvas sleeps otherwise.
  *
  *  variant "hero": diagonal ribbon, bottom-left to top-right.
  *  variant "band": thin horizontal ribbon, used as a section divider.
- *  tint: when set, every pixel blends toward that colour (contact form chips).
+ *  tint: hex colour every pixel blends toward (contact form chips).
  */
 type Props = {
   variant?: "hero" | "band";
-  tint?: ColorKey | null;
+  tint?: string | null;
   className?: string;
-  /** colour order across the ribbon; defaults to pixelField.bands */
-  bands?: ColorKey[];
+  /** hex colours across the ribbon; defaults to pixelField.bands */
+  bands?: readonly string[];
   seed?: number;
 };
 
@@ -46,12 +47,16 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
+type Cell = { x: number; y: number; idx: number; h: number; spark: boolean };
+
 export function PixelField({ variant = "hero", tint = null, className, bands, seed = 7 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const tintRef = useRef<ColorKey | null>(tint);
+  const tintRef = useRef<string | null>(tint);
+  const wakeRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     tintRef.current = tint;
+    wakeRef.current();
   }, [tint]);
 
   useEffect(() => {
@@ -60,48 +65,80 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const palette = (bands ?? pixelField.bands).map((k) => hexToRgb(colors[k]));
+    const palette = (bands ?? pixelField.bands).map(hexToRgb);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let W = 0;
     let H = 0;
     let cell = 16;
     let cols = 0;
-    let rows = 0;
-    let heat = new Float32Array(0); // trail intensity per cell
+    let cells: Cell[] = []; // the fixed ribbon, computed once per size
+    let heat = new Float32Array(0); // trail intensity per grid cell
     let tintMix = 0;
+    let tintRgb: [number, number, number] | null = null;
 
     const pointer = { x: -9999, y: -9999, active: false };
     const ripples: { x: number; y: number; t0: number }[] = [];
+
+    function build() {
+      const rows = Math.ceil(H / cell);
+      cells = [];
+      for (let y = 0; y < rows; y++) {
+        const v = (y + 0.5) / rows;
+        for (let x = 0; x < cols; x++) {
+          const u = (x + 0.5) / cols;
+          let center: number;
+          let thick: number;
+          if (variant === "hero") {
+            center = 0.92 - u * 0.95 + (noise(u * 2.2, 3.1, seed) - 0.5) * 0.5;
+            thick = 0.34 + noise(u * 1.6, 8.3, seed + 1) * 0.42;
+          } else {
+            center = 0.5 + (noise(u * 3, 1.7, seed) - 0.5) * 0.55;
+            thick = 0.42 + noise(u * 2.4, 5.1, seed + 1) * 0.35;
+          }
+          const d = (v - center) / thick; // -1..1 inside the ribbon
+          const ad = Math.abs(d);
+          const h = hash(x, y, seed);
+          // dithered, eroding edge: the further out, the fewer pixels survive
+          const erode = 0.62 + noise(x * 0.35, y * 0.35, seed + 2) * 0.5;
+          if (ad > erode + 0.25) continue;
+          if (ad > erode && h > 1 - (erode + 0.25 - ad) * 4) continue;
+          // sparse holes inside the ribbon read as texture
+          if (h < 0.035) continue;
+
+          // band index across the ribbon + noise wobble
+          const bandPos = (d + 1) / 2 + (noise(x * 0.18, y * 0.18, seed + 3) - 0.5) * 0.45;
+          const idx = Math.max(0, Math.min(palette.length - 1, Math.floor(bandPos * palette.length)));
+          cells.push({ x, y, idx, h, spark: ad > erode * 0.8 && h > 0.97 });
+        }
+      }
+    }
 
     function resize() {
       const rect = canvas!.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = rect.width;
       H = rect.height;
-      canvas!.width = Math.round(W * dpr);
-      canvas!.height = Math.round(H * dpr);
+      canvas!.width = Math.max(1, Math.round(W * dpr));
+      canvas!.height = Math.max(1, Math.round(H * dpr));
       ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
       cell = W < 640 ? pixelField.cell.mobile : pixelField.cell.desktop;
       if (variant === "band") cell = Math.round(cell * 0.75);
       cols = Math.ceil(W / cell);
-      rows = Math.ceil(H / cell);
-      heat = new Float32Array(cols * rows);
+      heat = new Float32Array(cols * Math.ceil(H / cell));
+      build();
     }
 
-    function scrollPhase() {
-      const r = canvas!.getBoundingClientRect();
-      return (r.top / window.innerHeight) * 0.6;
-    }
-
+    /** draws one frame; returns true while something is still settling */
     function draw(time: number) {
-      const t = reduced ? 0 : time * pixelField.speed;
-      const sp = reduced ? 0 : scrollPhase();
+      let busy = false;
       ctx!.clearRect(0, 0, W, H);
 
       const target = tintRef.current ? 1 : 0;
-      tintMix += (target - tintMix) * 0.08;
-      const tintRgb = tintRef.current ? hexToRgb(colors[tintRef.current]) : null;
+      if (tintRef.current) tintRgb = hexToRgb(tintRef.current);
+      tintMix = reduced ? target : tintMix + (target - tintMix) * 0.08;
+      if (Math.abs(target - tintMix) > 0.005) busy = true;
+      else tintMix = target;
 
       // ripples become heat on the ring they pass through
       for (let i = ripples.length - 1; i >= 0; i--) {
@@ -111,113 +148,76 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
           ripples.splice(i, 1);
           continue;
         }
+        busy = true;
         const radius = age * 520;
-        const c0 = Math.max(0, Math.floor((r.x - radius) / cell));
-        const c1 = Math.min(cols - 1, Math.ceil((r.x + radius) / cell));
-        const r0 = Math.max(0, Math.floor((r.y - radius) / cell));
-        const r1 = Math.min(rows - 1, Math.ceil((r.y + radius) / cell));
-        for (let y = r0; y <= r1; y++) {
-          for (let x = c0; x <= c1; x++) {
-            const d = Math.hypot(x * cell - r.x, y * cell - r.y);
-            if (Math.abs(d - radius) < cell * 1.2) heat[y * cols + x] = 1;
-          }
+        for (const c of cells) {
+          const d = Math.hypot(c.x * cell - r.x, c.y * cell - r.y);
+          if (Math.abs(d - radius) < cell * 1.2) heat[c.y * cols + c.x] = 1;
         }
       }
 
       const R = pixelField.cursorRadius;
       const gap = cell > 14 ? 2 : 1.5;
 
-      for (let y = 0; y < rows; y++) {
-        const v = (y + 0.5) / rows;
-        for (let x = 0; x < cols; x++) {
-          const u = (x + 0.5) / cols;
-          let center: number;
-          let thick: number;
-          if (variant === "hero") {
-            center = 0.92 - u * 0.95 + (noise(u * 2.2 + t, 3.1 + sp, seed) - 0.5) * 0.5;
-            thick = 0.34 + noise(u * 1.6 - t * 0.7, 8.3, seed + 1) * 0.42;
-          } else {
-            center = 0.5 + (noise(u * 3 + t, 1.7 + sp, seed) - 0.5) * 0.55;
-            thick = 0.42 + noise(u * 2.4 - t, 5.1, seed + 1) * 0.35;
+      for (const c of cells) {
+        let [cr, cg, cb] = palette[c.spark ? (c.idx + 3) % palette.length : c.idx];
+        let px = c.x * cell;
+        let py = c.y * cell;
+        const i = c.y * cols + c.x;
+
+        // cursor: push pixels outward + heat trail
+        if (pointer.active) {
+          const dx = px - pointer.x;
+          const dy = py - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < R) {
+            const f = (1 - dist / R) ** 2;
+            px += (dx / (dist || 1)) * f * cell * 1.6;
+            py += (dy / (dist || 1)) * f * cell * 1.6;
+            heat[i] = Math.max(heat[i], f);
           }
-          const d = (v - center) / thick; // -1..1 inside the ribbon
-          const ad = Math.abs(d);
-          const h = hash(x, y, seed);
-          // dithered, eroding edge: the further out, the fewer pixels survive
-          const erode = 0.62 + noise(x * 0.35, y * 0.35 + t * 6, seed + 2) * 0.5;
-          if (ad > erode + 0.25) continue;
-          if (ad > erode && h > 1 - (erode + 0.25 - ad) * 4) continue;
-          // sparse holes inside the ribbon read as texture
-          if (h < 0.035) continue;
-
-          // band index across the ribbon + noise wobble
-          const bandPos = (d + 1) / 2 + (noise(x * 0.18 + t * 3, y * 0.18 + sp * 2, seed + 3) - 0.5) * 0.45;
-          let idx = Math.floor(bandPos * palette.length);
-          idx = Math.max(0, Math.min(palette.length - 1, idx));
-          let [cr, cg, cb] = palette[idx];
-          // a few spark pixels near the edge
-          if (ad > erode * 0.8 && h > 0.97) [cr, cg, cb] = palette[(idx + 3) % palette.length];
-
-          let px = x * cell;
-          let py = y * cell;
-
-          // cursor: push pixels outward + heat trail
-          if (pointer.active) {
-            const dx = px - pointer.x;
-            const dy = py - pointer.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < R) {
-              const f = (1 - dist / R) ** 2;
-              px += (dx / (dist || 1)) * f * cell * 1.6;
-              py += (dy / (dist || 1)) * f * cell * 1.6;
-              const i = y * cols + x;
-              heat[i] = Math.max(heat[i], f);
-            }
-          }
-
-          const hi = heat[y * cols + x];
-          if (hi > 0.02) {
-            // trail flips the pixel to a shifted band colour
-            const [tr, tg, tb] = palette[(idx + 2) % palette.length];
-            cr += (tr - cr) * hi;
-            cg += (tg - cg) * hi;
-            cb += (tb - cb) * hi;
-            heat[y * cols + x] = hi * (reduced ? 0 : 0.93);
-          }
-
-          if (tintRgb && tintMix > 0.01) {
-            const m = tintMix * (0.55 + h * 0.4);
-            cr += (tintRgb[0] - cr) * m;
-            cg += (tintRgb[1] - cg) * m;
-            cb += (tintRgb[2] - cb) * m;
-          }
-
-          ctx!.fillStyle = `rgb(${cr | 0} ${cg | 0} ${cb | 0})`;
-          ctx!.fillRect(px, py, cell - gap, cell - gap);
         }
+
+        const hi = heat[i];
+        if (hi > 0.02) {
+          // trail flips the pixel to a shifted band colour
+          const [tr, tg, tb] = palette[(c.idx + 2) % palette.length];
+          cr += (tr - cr) * hi;
+          cg += (tg - cg) * hi;
+          cb += (tb - cb) * hi;
+          heat[i] = hi * (reduced ? 0 : 0.93);
+          busy = true;
+        } else heat[i] = 0;
+
+        if (tintRgb && tintMix > 0.01) {
+          const m = tintMix * (0.55 + c.h * 0.4);
+          cr += (tintRgb[0] - cr) * m;
+          cg += (tintRgb[1] - cg) * m;
+          cb += (tintRgb[2] - cb) * m;
+        }
+
+        ctx!.fillStyle = `rgb(${cr | 0} ${cg | 0} ${cb | 0})`;
+        ctx!.fillRect(px, py, cell - gap, cell - gap);
       }
+      return busy;
     }
 
+    // render loop that only runs while an interaction is settling
     let raf = 0;
-    let visible = false;
+    let running = false;
     const loop = (time: number) => {
-      draw(time);
-      if (visible && !reduced) raf = requestAnimationFrame(loop);
+      if (draw(time)) raf = requestAnimationFrame(loop);
+      else running = false;
     };
-    const start = () => {
-      cancelAnimationFrame(raf);
+    const wake = () => {
+      if (running) return;
+      running = true;
       raf = requestAnimationFrame(loop);
     };
+    wakeRef.current = wake;
 
     resize();
-    draw(0);
-
-    const io = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      if (visible) start();
-      else cancelAnimationFrame(raf);
-    });
-    io.observe(canvas);
+    draw(performance.now());
 
     const ro = new ResizeObserver(() => {
       resize();
@@ -235,14 +235,15 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
       pointer.x = p.x;
       pointer.y = p.y;
       pointer.active = true;
+      wake();
     };
     const onLeave = () => {
       pointer.active = false;
+      wake(); // let pushed pixels settle back
     };
     const onDown = (e: PointerEvent) => {
-      const p = local(e);
-      ripples.push({ x: p.x, y: p.y, t0: performance.now() });
-      if (reduced) draw(performance.now());
+      ripples.push({ ...local(e), t0: performance.now() });
+      wake();
     };
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerleave", onLeave);
@@ -250,7 +251,7 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
 
     return () => {
       cancelAnimationFrame(raf);
-      io.disconnect();
+      wakeRef.current = () => {};
       ro.disconnect();
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
