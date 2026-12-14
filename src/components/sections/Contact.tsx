@@ -7,6 +7,7 @@ import { colors, pixelField, site, type ColorKey } from "@/content/site";
 import { openCookieSettings } from "../CookieConsent";
 import { LocalTime } from "../LocalTime";
 import { PixelField } from "../PixelField";
+import { PixelSkyline } from "../PixelSkyline";
 import { Reveal, RevealLines } from "../Reveal";
 import { ContactForm } from "./ContactForm";
 
@@ -87,6 +88,9 @@ export function Contact() {
           </div>
         </div>
       </section>
+
+      {/* Pixel city that keeps building itself; click to sort it into our services */}
+      <PixelSkyline palette={NIGHT_BANDS} className="h-[clamp(140px,16vw,240px)]" />
 
       <div className="wrap">
         <div className="meta flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-night-line py-5 text-night-mute">
