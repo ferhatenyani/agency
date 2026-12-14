@@ -14,7 +14,7 @@ export const TAU = Math.PI * 2;
 // render.mjs passes ?format=16x9|9x16|1x1&w=&h=. Lay out per format; never letterbox.
 const params = new URLSearchParams(location.search);
 export const RENDER = params.get('render') === '1';
-const SIZES = { '16x9': [1920, 1080], '9x16': [1080, 1920], '1x1': [1080, 1080] };
+const SIZES = { '16x9': [1920, 1080], '9x16': [1080, 1920], '1x1': [1080, 1080], '8x3': [2880, 1080] };
 const fmtName = params.get('format') || '16x9';
 const [fw, fh] = SIZES[fmtName] || SIZES['16x9'];
 // Safe areas: 9x16 keeps clear of the social UI (top bar, caption + buttons at the bottom/right).
@@ -26,7 +26,9 @@ export const FORMAT = {
   // pick a value per format: FORMAT.pick({ '16x9': a, '9x16': b, '1x1': c })
   pick: (o) => (fmtName in o ? o[fmtName] : o['16x9']),
 };
-export const W = fw, H = fh;
+// 8x3 is the 16x9 layout plus BLEED px of scene on each side, for a frame that is cropped to fit:
+// x runs from -BLEED to W + BLEED and everything that must be seen stays in 0..W.
+export const W = fmtName === '8x3' ? 1920 : fw, H = fh, BLEED = (fw - W) / 2;
 
 // ------------------------------------------------------------------ math
 
@@ -210,7 +212,7 @@ export function inkBlob(f, size, ch) {
 
 // ------------------------------------------------------------------ shapes + images
 
-export function fill(ctx, color) { ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); }
+export function fill(ctx, color) { ctx.fillStyle = color; ctx.fillRect(-BLEED, 0, fw, H); }
 export function rrect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
 export function zoomAbout(ctx, s, x, y) { ctx.translate(x, y); ctx.scale(s, s); ctx.translate(-x, -y); }
 // Draw a real asset cover-fit into a box. fx/fy (0..1) pick the focal point; zoom >= 1 pushes in.
@@ -239,9 +241,9 @@ export const TS = (u) => GRID.offset + u * GRID.period;   // beats -> seconds
 // is expensive, e.g. a raymarched 3-D scene).
 export async function film({ draw, init, post, fonts = [], images = {}, hits = [], samples = 16, shutter = 0.5 }) {
   const canvas = document.getElementById('film');
-  canvas.width = W; canvas.height = H;
+  canvas.width = fw; canvas.height = H;
   if (RENDER) document.body.classList.add('render');
-  document.documentElement.style.setProperty('--aspect', `${W} / ${H}`);
+  document.documentElement.style.setProperty('--aspect', `${fw} / ${fh}`);
   const fps = Number(params.get('fps') || 60);
   const blur = RENDER && params.get('blur') !== '0';
 
@@ -261,11 +263,12 @@ export async function film({ draw, init, post, fonts = [], images = {}, hits = [
 
   const mctx = canvas.getContext('2d', { alpha: false });
   const buf = document.createElement('canvas');
-  buf.width = W; buf.height = H;
+  buf.width = fw; buf.height = H;
   const bctx = buf.getContext('2d', { alpha: false });
   const frame = (ctx, t) => {
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.translate(BLEED, 0);
     ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
     draw(ctx, U(t), t, IMG);
     ctx.restore();
