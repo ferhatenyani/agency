@@ -95,7 +95,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
             onSubmit={submit}
             exit={{ opacity: 0, y: -20, transition: { duration: 0.4 } }}
             style={{ "--tint": colors[tint] } as React.CSSProperties}
-            className="text-[clamp(26px,4vw,60px)] leading-[1.5] font-light tracking-[-0.025em]"
+            className="text-[clamp(24px,2.7vw,42px)] leading-[1.4] font-light tracking-[-0.025em]"
           >
             <p className="text-night-ink">
               Hi, I&apos;m
@@ -133,7 +133,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggleNeed(n.id)}
-                      className="group/chip relative min-h-12 overflow-hidden rounded-full border-2 px-[0.7em] text-[clamp(18px,2.2vw,30px)] leading-none transition-[border-color,color,scale] duration-300 active:scale-95"
+                      className="group/chip relative min-h-12 overflow-hidden rounded-full border-2 px-[0.7em] text-[clamp(16px,1.5vw,22px)] leading-none transition-[border-color,color,scale] duration-300 active:scale-95"
                       style={{
                         borderColor: on ? colors[n.color] : "var(--night-line)",
                         color: on ? (onDark(n.color) ? "var(--night-ink)" : "var(--night)") : undefined,
@@ -201,21 +201,21 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
               <p className="meta mt-1 text-tomato">Missing: {[errors.name, errors.email].filter(Boolean).join(", ")}</p>
             )}
 
-            <label className="mt-6 block">
+            <label className="mt-4 block">
               <span className="meta text-night-mute">Anything else? (optional)</span>
               <textarea
-                rows={3}
+                rows={1}
                 value={data.details}
                 onChange={(e) => set("details", e.target.value)}
                 placeholder="Timeline, links, the problem you are solving…"
-                className="mt-2 block w-full resize-none rounded-[6px] border border-night-line bg-night-2 p-4 text-[16px] leading-[1.5] tracking-normal text-night-ink outline-none transition-colors placeholder:text-night-mute focus:border-[var(--tint)]"
+                className="mt-2 block min-h-12 w-full resize-none rounded-[6px] [field-sizing:content] border border-night-line bg-night-2 px-4 py-3 text-[16px] leading-[1.5] tracking-normal text-night-ink outline-none transition-colors placeholder:text-night-mute focus:border-[var(--tint)]"
               />
             </label>
 
             <button
               type="submit"
               disabled={status === "sending"}
-              className="group/send relative mt-8 flex w-full items-center justify-between overflow-hidden rounded-full py-2 pr-2 pl-[0.8em] text-left text-[clamp(32px,5vw,72px)] leading-none font-light tracking-[-0.04em] text-ink transition-transform duration-300 active:scale-[0.98] sm:w-auto sm:min-w-[min(560px,100%)]"
+              className="group/send relative mt-5 flex w-full items-center justify-between overflow-hidden rounded-full py-2 pr-2 pl-[0.8em] text-left text-[clamp(26px,2.8vw,44px)] leading-none font-light tracking-[-0.04em] text-ink transition-transform duration-300 active:scale-[0.98] sm:w-auto sm:min-w-[min(560px,100%)]"
               style={{ background: colors[tint] }}
             >
               <span
