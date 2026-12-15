@@ -1,18 +1,18 @@
 "use client";
 
 import { colors, process, stack, type ColorKey } from "@/content/site";
+import { SectionLabel } from "../SectionLabel";
 import { Reveal, RevealLines } from "../Reveal";
 
-const STEP_COLORS: ColorKey[] = ["sky", "mint", "sun", "lime"];
+// One band per step; Build is the tall one because it is where most of the time goes.
+const STEPS: { bg: ColorKey; big?: boolean }[] = [{ bg: "sky" }, { bg: "mint" }, { bg: "lime", big: true }, { bg: "ink" }];
 
 export function Process() {
   return (
     <section id="process" className="section pt-0">
       <div className="wrap">
         <div className="mb-[clamp(56px,8vw,120px)] grid grid-cols-12 items-end gap-x-6 gap-y-6 border-t border-line pt-[var(--section-y)]">
-          <Reveal className="col-span-12 md:col-span-3">
-            <p className="meta text-mute">(03) Process</p>
-          </Reveal>
+          <SectionLabel index="03" label="Process" color="sun" className="col-span-12 self-start md:col-span-3" />
           <RevealLines
             as="h2"
             className="col-span-12 text-[clamp(56px,9vw,150px)] leading-[0.9] font-light tracking-[-0.05em] md:col-span-9"
@@ -24,23 +24,36 @@ export function Process() {
           />
         </div>
 
-        <ol className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
-          {process.map((step, i) => (
-            <li key={step.index}>
-              <Reveal delay={i * 0.08} className="relative border-t border-ink pt-5 pb-10">
-                <span
-                  aria-hidden
-                  className="absolute -top-px left-0 h-[3px] w-12"
-                  style={{ background: colors[STEP_COLORS[i % STEP_COLORS.length]] }}
-                />
-                <span className="font-mono text-[12px] text-mute">{step.index}</span>
-                <h3 className="mt-6 text-[clamp(26px,2.4vw,36px)] leading-none font-light tracking-[-0.03em]">
-                  {step.title}
-                </h3>
-                <p className="mt-4 max-w-[32ch] text-[15px] leading-[1.5] text-ink/70">{step.body}</p>
-              </Reveal>
-            </li>
-          ))}
+        <ol className="flex flex-col">
+          {process.map((step, i) => {
+            const c = STEPS[i % STEPS.length];
+            return (
+              <li key={step.index}>
+                <Reveal
+                  delay={i * 0.06}
+                  y={48}
+                  className={`grid grid-cols-12 items-center gap-x-6 gap-y-3 px-[clamp(20px,2.4vw,36px)] py-[clamp(24px,3vw,40px)] ${
+                    c.big ? "md:min-h-[clamp(220px,22vw,320px)]" : "md:min-h-[clamp(120px,11vw,160px)]"
+                  }`}
+                  style={{ background: colors[c.bg], color: c.bg === "ink" ? "var(--night-ink)" : "var(--ink)" }}
+                >
+                  <span className="col-span-2 font-serif text-[22px] italic md:col-span-1">{step.index}</span>
+                  <h3
+                    className={`col-span-10 leading-[0.9] font-light tracking-[-0.045em] md:col-span-5 ${
+                      c.big ? "text-[clamp(64px,10vw,180px)]" : "text-[clamp(48px,6.4vw,104px)]"
+                    }`}
+                  >
+                    {step.title}
+                  </h3>
+                  <p className="col-span-12 max-w-[38ch] text-[16px] leading-[1.45] md:col-span-4">{step.body}</p>
+                  <p className="col-span-12 text-[17px] font-medium md:col-span-2 md:text-right">
+                    <span className="mb-1 block font-mono text-[11px] font-normal uppercase opacity-70">You get</span>
+                    {step.deliverable}
+                  </p>
+                </Reveal>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>

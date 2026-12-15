@@ -17,7 +17,7 @@ export function Hero() {
           the cursor's heat trail anywhere. Copy marked data-pxsafe stays clear. */}
       <PixelField variant="hero" className="absolute inset-0 z-0" />
 
-      <div className="wrap relative z-10">
+      <div className="wrap relative z-10 order-1">
         <div className="mt-6 grid grid-cols-12 gap-x-6 sm:mt-8">
           <Reveal onLoad delay={0.6} className="col-span-12 sm:col-span-7 sm:col-start-6 lg:col-span-4 lg:col-start-9">
             <div data-pxsafe>
@@ -30,7 +30,7 @@ export function Hero() {
                   e.preventDefault();
                   lenis.scrollTo(el, { duration: 1.4 });
                 }}
-                className="meta group mt-4 inline-flex items-center gap-2 border-b border-ink pb-0.5 hover:border-tomato hover:text-tomato"
+                className="meta group mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-[background-color,transform] duration-200 hover:bg-tomato active:scale-[0.97]"
               >
                 Start a project
                 <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
@@ -43,9 +43,9 @@ export function Hero() {
       </div>
 
       {/* the pixel strip sits centred in this gap */}
-      <div aria-hidden data-pxband className="my-[clamp(16px,3vh,32px)] min-h-[20svh] flex-1 sm:min-h-[18svh]" />
+      <div aria-hidden data-pxband className="order-3 my-[clamp(16px,3vh,32px)] min-h-[18svh] flex-1 sm:order-2 sm:min-h-[18svh]" />
 
-      <div className="wrap relative z-10">
+      <div className="wrap relative z-10 order-2 mt-8 sm:order-3 sm:mt-0">
         <h1 className="sr-only">Software and Intelligence: web, mobile and AI development studio</h1>
         {/* pixels fly in from the ribbon and snap into the headline */}
         <PixelAssemble

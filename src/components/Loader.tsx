@@ -26,8 +26,17 @@ export function Loader() {
   // Keep the page from scrolling under the loader.
   useEffect(() => {
     if (!lenis) return;
-    if (visible) lenis.stop();
-    else lenis.start();
+    if (visible) {
+      lenis.stop();
+      return;
+    }
+    lenis.start();
+    // arriving from another page on /#section: go there once the page can scroll
+    const target = window.location.hash && document.querySelector(window.location.hash);
+    if (target instanceof HTMLElement) {
+      lenis.resize();
+      lenis.scrollTo(target, { immediate: true });
+    }
   }, [lenis, visible]);
 
   useEffect(() => {

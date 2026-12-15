@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { projects, type Project } from "@/content/projects";
 import { colors } from "@/content/site";
+import { SectionLabel } from "../SectionLabel";
 import { Reveal, RevealLines } from "../Reveal";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -29,9 +30,7 @@ export function Work() {
     <section id="work" className="section pt-0">
       <div className="wrap">
         <div className="mb-[clamp(40px,8vw,120px)] grid grid-cols-12 items-end gap-x-6 gap-y-6 pt-[var(--section-y)]">
-          <Reveal className="col-span-12 md:col-span-3">
-            <p className="meta text-mute">(02) Selected work</p>
-          </Reveal>
+          <SectionLabel index="02" label="Selected work" color="sky" className="col-span-12 self-start md:col-span-3" />
           <RevealLines
             as="h2"
             className="col-span-9 text-[clamp(64px,9vw,150px)] leading-[0.9] font-light tracking-[-0.05em] md:col-span-7"

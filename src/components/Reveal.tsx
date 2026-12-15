@@ -62,9 +62,11 @@ export function Reveal({
   delay = 0,
   y = 24,
   onLoad = false,
+  style,
 }: {
   children: React.ReactNode;
   className?: string;
+  style?: React.CSSProperties;
   delay?: number;
   y?: number;
   onLoad?: boolean;
@@ -75,7 +77,7 @@ export function Reveal({
 
   if (onLoad) {
     return (
-      <motion.div className={className} initial={hidden} animate={ready ? shown : hidden}>
+      <motion.div className={className} style={style} initial={hidden} animate={ready ? shown : hidden}>
         {children}
       </motion.div>
     );
@@ -83,6 +85,7 @@ export function Reveal({
   return (
     <motion.div
       className={className}
+      style={style}
       initial={hidden}
       whileInView={shown}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
