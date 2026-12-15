@@ -28,9 +28,16 @@ const pixel = Pixelify_Sans({
   weight: ["400"],
 });
 
+const title = `${site.legalName} | Web, Mobile & AI Development`;
+
 export const metadata: Metadata = {
-  title: `${site.legalName} | Web, Mobile & AI Development`,
+  // Set NEXT_PUBLIC_SITE_URL to the real domain so preview images get absolute URLs.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  title,
   description: site.description,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: site.legalName, title, description: site.description },
+  twitter: { card: "summary_large_image", title, description: site.description },
 };
 
 export const viewport: Viewport = {

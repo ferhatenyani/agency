@@ -10,7 +10,7 @@ export function Hero() {
 
   return (
     <section id="top" className="relative flex min-h-[100svh] flex-col pt-20 pb-[clamp(88px,12vh,120px)] sm:pt-24">
-      <div className="wrap">
+      <div className="wrap order-1">
         {/* Spread mono line (Wild) */}
         <Reveal onLoad delay={0.5}>
           <p className="meta grid grid-cols-2 gap-y-1 font-mono sm:grid-cols-4">
@@ -32,7 +32,7 @@ export function Hero() {
                 e.preventDefault();
                 lenis.scrollTo(el, { duration: 1.4 });
               }}
-              className="meta group mt-4 inline-flex items-center gap-2 border-b border-ink pb-0.5 hover:border-tomato hover:text-tomato"
+              className="meta group mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-[background-color,transform] duration-200 hover:bg-tomato active:scale-[0.97]"
             >
               Start a project
               <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
@@ -44,11 +44,11 @@ export function Hero() {
       </div>
 
       {/* Full-bleed pixel ribbon: static, reacts only to hover (push + trail) and press (ripple) */}
-      <div className="relative my-[clamp(16px,3vh,32px)] min-h-[26svh] flex-1 sm:min-h-[20svh]">
+      <div className="relative order-3 my-[clamp(16px,3vh,32px)] min-h-[18svh] flex-1 sm:order-2 sm:min-h-[20svh]">
         <PixelField variant="hero" className="absolute inset-0" />
       </div>
 
-      <div className="wrap">
+      <div className="wrap order-2 mt-8 sm:order-3 sm:mt-0">
         <h1 className="sr-only">Software and Intelligence: web, mobile and AI development studio</h1>
         <RevealLines
           onLoad

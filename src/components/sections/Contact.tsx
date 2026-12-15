@@ -1,14 +1,18 @@
 "use client";
 
 import { useLenis } from "lenis/react";
-import { useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useRef, useState } from "react";
 import { contactForm } from "@/content/contact";
 import { colors, pixelField, site, type ColorKey } from "@/content/site";
 import { openCookieSettings } from "../CookieConsent";
-import { LocalTime } from "../LocalTime";
 import { PixelField } from "../PixelField";
+import { SectionLabel } from "../SectionLabel";
 import { Reveal, RevealLines } from "../Reveal";
 import { ContactForm } from "./ContactForm";
+
+const FOOT_LINK =
+  "flex min-h-11 items-center gap-1.5 text-[16px] transition-colors duration-200 hover:text-lime md:inline-flex";
 
 // navy disappears on the night background, so the band skips it
 const NIGHT_BANDS = pixelField.bands.slice(1);
@@ -16,14 +20,21 @@ const NIGHT_BANDS = pixelField.bands.slice(1);
 export function Contact() {
   const lenis = useLenis();
   const [tint, setTint] = useState<ColorKey | null>(null);
+  const ref = useRef<HTMLElement>(null);
+  const still = useReducedMotion();
+  // corners flatten as the footer slides up over the page
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
+  const radius = useTransform(scrollYProgress, [0, 1], [48, 0]);
 
   return (
-    <footer className="bg-night text-night-ink">
-      <section id="contact" className="section">
+    <motion.footer
+      ref={ref}
+      style={still ? undefined : { borderTopLeftRadius: radius, borderTopRightRadius: radius }}
+      className="relative z-10 bg-night text-night-ink"
+    >
+      <section id="contact" className="section pb-[clamp(40px,5vw,72px)]">
         <div className="wrap">
-          <Reveal>
-            <p className="meta mb-[clamp(40px,6vw,80px)] text-night-mute">(04) Contact</p>
-          </Reveal>
+          <SectionLabel index="04" label="Contact" color="lime" dark className="mb-[clamp(40px,6vw,80px)] max-w-[420px]" />
 
           <RevealLines
             as="h2"
@@ -46,13 +57,13 @@ export function Contact() {
         </div>
 
         <div className="wrap">
-          <div className="grid grid-cols-12 gap-x-6 gap-y-14">
+          <div className="grid grid-cols-12 gap-x-6 gap-y-10">
             <div className="col-span-12 lg:col-span-9">
-              <p className="meta mb-6 text-night-mute">{contactForm.intro}</p>
+              <p className="meta mb-3 text-night-mute">{contactForm.intro}</p>
               <ContactForm onTint={setTint} />
             </div>
 
-            <Reveal className="col-span-12 lg:col-span-3 lg:pt-12">
+            <Reveal className="col-span-12 lg:col-span-3 lg:pt-8">
               <p className="meta text-night-mute">Or just write</p>
               <a
                 href={`mailto:${site.email}`}
@@ -63,58 +74,65 @@ export function Contact() {
               </a>
             </Reveal>
 
-            <Reveal delay={0.08} className="col-span-6 lg:col-span-2 lg:col-start-9">
+          </div>
+
+          {/* Footer index: four short columns, every link a 44px target */}
+          <div className="mt-[clamp(32px,3vw,48px)] grid grid-cols-2 gap-x-6 gap-y-6 border-t border-night-line pt-5 md:grid-cols-4">
+            <div>
               <p className="meta text-night-mute">Studio</p>
-              <p className="meta mt-2">
-                <LocalTime />
+              <p className="mt-2 text-[16px] leading-[1.5]">
+                {site.city}
                 <br />
                 Est. {site.founded}
               </p>
-            </Reveal>
-
-            <Reveal delay={0.14} className="col-span-6 lg:col-span-2">
+            </div>
+            <div>
               <p className="meta text-night-mute">Follow</p>
-              <ul className="meta mt-2 space-y-1">
+              <ul className="mt-1 flex flex-wrap gap-x-5">
                 {site.socials.map((s) => (
                   <li key={s.label}>
-                    <a href={s.href} className="hover:text-accent">
-                      {s.label}
+                    <a href={s.href} className={FOOT_LINK}>
+                      {s.label} <span aria-hidden>↗</span>
                     </a>
                   </li>
                 ))}
               </ul>
-            </Reveal>
+            </div>
+            <div>
+              <p className="meta text-night-mute">Site</p>
+              <ul className="mt-1 flex flex-wrap gap-x-5">
+                <li>
+                  <a href="#" className={FOOT_LINK}>
+                    Privacy
+                  </a>
+                </li>
+                <li>
+                  <button type="button" onClick={openCookieSettings} className={FOOT_LINK}>
+                    Cookie settings
+                  </button>
+                </li>
+              </ul>
+            </div>
+            <div className="md:text-right">
+              <p className="meta text-night-mute">© {site.legalName}</p>
+              <a
+                href="#top"
+                onClick={(e) => {
+                  if (!lenis) return;
+                  e.preventDefault();
+                  lenis.scrollTo(0, { duration: 1.8 });
+                }}
+                className={`${FOOT_LINK} mt-1`}
+              >
+                Back to top <span aria-hidden>↑</span>
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="wrap">
-        <div className="meta flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-night-line py-5 text-night-mute">
-          <span>© {site.legalName}</span>
-          <div className="flex gap-5">
-            <a href="#" className="hover:text-night-ink">
-              Privacy
-            </a>
-            <button type="button" onClick={openCookieSettings} className="uppercase hover:text-night-ink">
-              Cookie settings
-            </button>
-            <a
-              href="#top"
-              onClick={(e) => {
-                if (!lenis) return;
-                e.preventDefault();
-                lenis.scrollTo(0, { duration: 1.8 });
-              }}
-              className="hover:text-night-ink"
-            >
-              Back to top ↑
-            </a>
-          </div>
-        </div>
-      </div>
-
       {/* Giant wordmark, cropped at the bottom (Drexler) */}
-      <div aria-hidden className="overflow-hidden pb-28 sm:pb-24">
+      <div aria-hidden className="-mt-[clamp(8px,3vw,40px)] overflow-hidden pb-28 sm:pb-24">
         <RevealLines
           className="text-center text-[clamp(120px,30vw,520px)] leading-[0.78] font-light tracking-[-0.07em] text-night-ink select-none"
           lines={[
@@ -125,6 +143,6 @@ export function Contact() {
           ]}
         />
       </div>
-    </footer>
+    </motion.footer>
   );
 }
