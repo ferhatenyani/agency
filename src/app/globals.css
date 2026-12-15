@@ -2,7 +2,7 @@
 
 /* ------------------------------------------------------------------
    Tokens
-   Light grey paper + near-black ink (14islands), one warm accent,
+   Light grey paper + near-black ink (14islands), joyful signal colours,
    a dark "night" band for media and contact.
 ------------------------------------------------------------------- */
 :root {
@@ -16,7 +16,15 @@
   --night-ink: #ecebe6;
   --night-mute: #7b7a75;
   --night-line: rgb(236 235 230 / 0.14);
-  --accent: #e2552b;
+  --accent: #ff5436;
+
+  /* Signal colours: one per service / project, used by the pixel field,
+     the ink-drop hovers and the contact chips. */
+  --c-tomato: #ff5436;
+  --c-sky: #39a7ff;
+  --c-lime: #c6f432;
+  --c-mint: #3ee0a0;
+  --c-sun: #ffc92e;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --section-y: clamp(96px, 12vw, 176px);
@@ -35,6 +43,11 @@
   --color-night-mute: var(--night-mute);
   --color-night-line: var(--night-line);
   --color-accent: var(--accent);
+  --color-tomato: var(--c-tomato);
+  --color-sky: var(--c-sky);
+  --color-lime: var(--c-lime);
+  --color-mint: var(--c-mint);
+  --color-sun: var(--c-sun);
 
   --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
@@ -74,7 +87,7 @@ html.lenis body {
 }
 
 /* Layout helpers */
-.wrap {
+@utility wrap {
   width: 100%;
   max-width: 1600px;
   margin-inline: auto;

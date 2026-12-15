@@ -1,7 +1,9 @@
 "use client";
 
-import { process, stack } from "@/content/site";
+import { colors, process, stack, type ColorKey } from "@/content/site";
 import { Reveal, RevealLines } from "../Reveal";
+
+const STEP_COLORS: ColorKey[] = ["sky", "mint", "sun", "lime"];
 
 export function Process() {
   return (
@@ -25,8 +27,13 @@ export function Process() {
         <ol className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-4">
           {process.map((step, i) => (
             <li key={step.index}>
-              <Reveal delay={i * 0.08} className="border-t border-ink pt-5 pb-10">
-                <span className="font-mono text-[12px] text-accent">{step.index}</span>
+              <Reveal delay={i * 0.08} className="relative border-t border-ink pt-5 pb-10">
+                <span
+                  aria-hidden
+                  className="absolute -top-px left-0 h-[3px] w-12"
+                  style={{ background: colors[STEP_COLORS[i % STEP_COLORS.length]] }}
+                />
+                <span className="font-mono text-[12px] text-mute">{step.index}</span>
                 <h3 className="mt-6 text-[clamp(26px,2.4vw,36px)] leading-none font-light tracking-[-0.03em]">
                   {step.title}
                 </h3>
