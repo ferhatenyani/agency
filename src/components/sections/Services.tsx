@@ -5,6 +5,7 @@ import { TransitionLink } from "../PageTransition";
 import { useEffect, useRef, useState } from "react";
 import { colors, services } from "@/content/site";
 import { useI18n } from "@/i18n/I18nProvider";
+import { mediaSrc } from "../mediaStore";
 import { SectionLabel } from "../SectionLabel";
 import { Reveal, RevealLines } from "../Reveal";
 
@@ -76,6 +77,12 @@ function HoverFilm({ active, x, y }: { active: string | null; x: MotionValue<num
   useEffect(() => {
     for (const [slug, v] of Object.entries(refs.current)) {
       if (!v) continue;
+      // The loops are downloaded by the loader (mediaStore): attach the in-memory
+      // copies as soon as they exist (no second download); a loop hovered before
+      // that streams from its URL.
+      const src = mediaSrc(`/services/${slug}-hover.mp4`);
+      const attach = src.startsWith("blob:") || (slug === active && !v.src);
+      if (attach && v.src !== new URL(src, location.href).href) v.src = src;
       if (slug === active) v.play().catch(() => {});
       else v.pause();
     }
@@ -96,7 +103,6 @@ function HoverFilm({ active, x, y }: { active: string | null; x: MotionValue<num
           ref={(el) => {
             refs.current[s.slug] = el;
           }}
-          src={`/services/${s.slug}-hover.mp4`}
           className="absolute inset-0 h-full w-full object-cover transition-opacity duration-300"
           style={{ opacity: active === s.slug ? 1 : 0 }}
           muted

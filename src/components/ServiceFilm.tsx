@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { mediaSrc } from "./mediaStore";
 
 /**
  * A service's film, same pattern as the Showreel: 16:9 on desktop, 9:16 on phones,
@@ -13,13 +14,19 @@ export function ServiceFilm({ slug, label }: { slug: string; label: string }) {
   useEffect(() => {
     const video = ref.current;
     if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // The loader downloaded the right cut for this screen (mediaStore); played
+    // from memory it starts at once. Direct visits stream it from its URL.
+    const phone = window.matchMedia("(max-width: 767px)").matches;
+    const src = mediaSrc(`/services/${slug}${phone ? "-mobile" : ""}.mp4`);
+    if (video.src !== src) video.src = src;
+    if (src.startsWith("blob:")) video.preload = "auto";
     const io = new IntersectionObserver(
       ([entry]) => (entry.isIntersecting ? video.play().catch(() => {}) : video.pause()),
       { threshold: 0.25 },
     );
     io.observe(video);
     return () => io.disconnect();
-  }, []);
+  }, [slug]);
 
   return (
     <div className="relative mx-auto aspect-[9/16] w-[min(100%,calc((100svh-120px)*9/16))] overflow-hidden rounded-[clamp(16px,2vw,28px)] md:aspect-video md:w-full">
@@ -32,10 +39,7 @@ export function ServiceFilm({ slug, label }: { slug: string; label: string }) {
         playsInline
         preload="none"
         aria-label={label}
-      >
-        <source src={`/services/${slug}-mobile.mp4`} type="video/mp4" media="(max-width: 767px)" />
-        <source src={`/services/${slug}.mp4`} type="video/mp4" />
-      </video>
+      />
     </div>
   );
 }

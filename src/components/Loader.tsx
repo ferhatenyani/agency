@@ -7,10 +7,12 @@ import { useEffect, useRef, useState } from "react";
 import { services, site } from "@/content/site";
 import { useI18n } from "@/i18n/I18nProvider";
 import { LocalTime } from "./LocalTime";
+import { preloadMedia, serviceMedia } from "./mediaStore";
 import { useIntro } from "./Providers";
 
 const SEEN_KEY = "intro-seen";
 const EASE = [0.76, 0, 0.24, 1] as const;
+const MAX_WAIT = 15000; // ms, let visitors in on very slow connections
 
 /**
  * Dverso-style loading screen: grid backdrop, pixel counter, mono metadata.
@@ -46,53 +48,71 @@ export function Loader() {
     }
   }, [lenis, visible]);
 
-  // Warm everything the services need while the counter runs: route code and
-  // payload and the film stills (the hover loops buffer themselves, see Services).
+  // Service routes (code and payload) are prefetched alongside.
   useEffect(() => {
-    const warm = () => {
-      const phone = window.matchMedia("(max-width: 767px)").matches;
-      for (const s of services) {
-        router.prefetch(`/services/${s.slug}`, { kind: "full" });
-        new Image().src = `/services/${s.slug}${phone ? "-mobile" : ""}.jpg`;
-      }
-    };
-    const id = window.setTimeout(warm, 300); // let the first paint go first
-    return () => window.clearTimeout(id);
+    for (const s of services) router.prefetch(`/services/${s.slug}`, { kind: "full" });
   }, [router]);
 
+  /**
+   * The counter is real: it shows the lower of a minimum-duration curve and the
+   * bytes received for every service film, hover loop and still this screen will
+   * use (see mediaStore). It reaches 100 only once they are all in memory, so
+   * the services play instantly afterwards. A very slow connection is let in
+   * after MAX_WAIT; the downloads carry on in the background.
+   */
   useEffect(() => {
     if (returning) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const seen = window.sessionStorage.getItem(SEEN_KEY) === "1";
+    let timed = reduce ? 1 : 0;
+    let loaded = 0;
+    let finished = false;
+    let raf = 0;
+    let shown = 0;
 
     const done = () => {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(raf);
       window.sessionStorage.setItem(SEEN_KEY, "1");
+      if (reduce) setFast(true);
       finishIntro();
       setVisible(false);
     };
 
-    if (reduce) {
-      const t = window.setTimeout(() => {
-        setFast(true);
-        done();
-      }, 150);
-      return () => window.clearTimeout(t);
-    }
-
-    const controls = animate(0, 100, {
-      // Repeat loads (reload, assets cached) run the same counter, just quicker.
-      duration: seen ? 1.1 : 1.9,
-      ease: [0.65, 0, 0.35, 1],
-      onUpdate: (v) => {
-        const n = Math.round(v);
-        if (counterRef.current) counterRef.current.textContent = String(n).padStart(3, "0");
-        if (barRef.current) barRef.current.style.transform = `scaleX(${v / 100})`;
-      },
-      onComplete: () => {
+    // One frame loop paints the counter, easing towards the current target so
+    // bursts of downloaded bytes don't make the digits jump.
+    const paint = () => {
+      const target = Math.min(timed, loaded);
+      shown += (target - shown) * (target >= 1 ? 0.25 : 0.12);
+      if (target >= 1 && shown > 0.995) shown = 1;
+      if (counterRef.current) counterRef.current.textContent = String(Math.floor(shown * 100)).padStart(3, "0");
+      if (barRef.current) barRef.current.style.transform = `scaleX(${shown})`;
+      if (shown >= 1) {
         window.setTimeout(done, seen ? 120 : 220);
-      },
-    });
-    return () => controls.stop();
+        return;
+      }
+      raf = requestAnimationFrame(paint);
+    };
+    raf = requestAnimationFrame(paint);
+
+    const curve = reduce
+      ? null
+      : animate(0, 1, {
+          // Repeat loads (reload, assets cached) run the same counter, just quicker.
+          duration: seen ? 1.1 : 1.9,
+          ease: [0.65, 0, 0.35, 1],
+          onUpdate: (v) => (timed = v),
+        });
+
+    preloadMedia(serviceMedia(services.map((s) => s.slug)), (p) => (loaded = p)).then(() => (loaded = 1));
+    const bail = window.setTimeout(() => (loaded = 1), MAX_WAIT);
+
+    return () => {
+      curve?.stop();
+      cancelAnimationFrame(raf);
+      window.clearTimeout(bail);
+    };
   }, [finishIntro, returning]);
 
   return (
