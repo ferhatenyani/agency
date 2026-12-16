@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useInView, type Variants } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCovered } from "./PageTransition";
 import { useIntro } from "./Providers";
 
@@ -16,10 +16,24 @@ type Margin = NonNullable<Parameters<typeof useInView>[1]>["margin"];
 function useShow(ref: React.RefObject<Element | null>, onLoad: boolean, margin: Margin) {
   const { ready } = useIntro();
   const covered = useCovered();
-  const inView = useInView(ref, { once: true, margin });
+  const inView = useInView(ref, { margin });
   const [shown, setShown] = useState(false);
-  const show = shown || (!covered && (onLoad ? ready : inView));
-  // Latch: once revealed, stay revealed (e.g. while the sheet covers the page on exit).
+  const [live, setLive] = useState(true);
+
+  // Next keeps a page you left mounted (hidden) so back/forward can restore it,
+  // which would keep its entrances "already played". Hiding a page runs this
+  // cleanup, resetting it to the masked position so every visit plays again.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- re-arm when the page is shown again
+    setLive(true);
+    return () => {
+      setLive(false);
+      setShown(false);
+    };
+  }, []);
+
+  const show = live && (shown || (!covered && (onLoad ? ready : inView)));
+  // Latch: once revealed, stay revealed while the page is visible (e.g. when scrolling away).
   if (show && !shown) setShown(true);
   return show;
 }
@@ -57,7 +71,7 @@ export function RevealLines({
     show: { transition: { staggerChildren: stagger, delayChildren: delay } },
   };
   const line: Variants = {
-    hidden: { y: "110%", skewX: -skew },
+    hidden: { y: "110%", skewX: -skew, transition: { duration: 0 } },
     show: { y: "0%", skewX: 0, transition: { duration: 1.05, ease: EASE } },
   };
 
@@ -98,7 +112,7 @@ export function Reveal({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const show = useShow(ref, onLoad, "0px 0px -10% 0px");
-  const hidden = { opacity: 0, y };
+  const hidden = { opacity: 0, y, transition: { duration: 0 } };
   const shown = { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE, delay } };
 
   return (

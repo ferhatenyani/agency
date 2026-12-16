@@ -94,16 +94,16 @@ async function ServiceBody({ params }: { params: Promise<{ slug: string }> }) {
             <RevealLines
               className="text-[clamp(96px,18vw,300px)] leading-[0.82] font-light tracking-[-0.06em]"
               lines={[s.title]}
-              skew={14}
-              delay={0.25}
+              delay={0.5}
             />
-            <Reveal
-              delay={0.15}
-              className="mt-[clamp(24px,3vw,48px)] grid gap-6 md:grid-cols-2"
-            >
-              <p className="text-[clamp(20px,1.8vw,28px)] leading-[1.25] font-light tracking-[-0.015em]">
-                {s.summary}
-              </p>
+            <div className="mt-[clamp(24px,3vw,48px)] grid gap-6 md:grid-cols-2">
+              <RevealLines
+                as="p"
+                delay={0.65}
+                className="text-[clamp(20px,1.8vw,28px)] leading-[1.25] font-light tracking-[-0.015em]"
+                lines={[s.summary]}
+              />
+              <Reveal delay={0.75}>
               <ul className="flex flex-wrap content-start gap-1.5 md:justify-end">
                 {s.tags.map((t) => (
                   <li
@@ -114,7 +114,8 @@ async function ServiceBody({ params }: { params: Promise<{ slug: string }> }) {
                   </li>
                 ))}
               </ul>
-            </Reveal>
+              </Reveal>
+            </div>
           </div>
         </div>
       </section>
