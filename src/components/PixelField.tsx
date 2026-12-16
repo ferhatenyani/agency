@@ -350,25 +350,36 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
       // bottom-right) joined by a narrow S-curved neck. Everything is in px and
       // drifts slowly with t / scroll so the silhouette breathes.
       const wob = (k: number) => (noise(t * 1.5 + k * 3.1, sp + k, seed + 20) - 0.5) * 2; // -1..1
-      const A = { x: W * (0.17 + wob(1) * 0.01), y: H * (0.3 + wob(2) * 0.015), rx: W * 0.125, ry: H * 0.17 };
-      const B = { x: W * (0.8 + wob(3) * 0.01), y: H * (0.72 + wob(4) * 0.015), rx: W * 0.16, ry: H * 0.17 };
-      const neckR = H * (0.065 + wob(5) * 0.008);
+      // Portrait screens (phones, upright tablets) get their own composition: the
+      // dumbbell runs top-to-bottom and both masses bleed off the screen edges
+      // (top one off the left, bottom one off the right). The edges do the cropping there.
+      const portrait = H > W;
+      const S = portrait ? W : H; // scale for sideways neck kicks
+      const A = portrait
+        ? { x: W * (0.06 + wob(1) * 0.015), y: H * (0.36 + wob(2) * 0.008), rx: W * 0.36, ry: H * 0.085 }
+        : { x: W * (0.17 + wob(1) * 0.01), y: H * (0.3 + wob(2) * 0.015), rx: W * 0.125, ry: H * 0.17 };
+      const B = portrait
+        ? { x: W * (0.96 + wob(3) * 0.015), y: H * (0.6 + wob(4) * 0.008), rx: W * 0.4, ry: H * 0.085 }
+        : { x: W * (0.8 + wob(3) * 0.01), y: H * (0.72 + wob(4) * 0.015), rx: W * 0.16, ry: H * 0.17 };
+      const neckR = portrait ? W * (0.085 + wob(5) * 0.01) : H * (0.065 + wob(5) * 0.008);
       // neck: an uneven, slightly jagged path from A's lower-right to B's upper-left.
       // Each kink is pushed sideways off the straight line, and the width pinches
       // and swells from kink to kink. Kinks jitter slightly over time.
-      const P0x = A.x + A.rx * 0.75, P0y = A.y + A.ry * 0.35;
-      const P3x = B.x - B.rx * 0.8, P3y = B.y - B.ry * 0.35;
+      const P0x = portrait ? A.x + A.rx * 0.55 : A.x + A.rx * 0.75;
+      const P0y = portrait ? A.y + A.ry * 0.55 : A.y + A.ry * 0.35;
+      const P3x = portrait ? B.x - B.rx * 0.6 : B.x - B.rx * 0.8;
+      const P3y = portrait ? B.y - B.ry * 0.55 : B.y - B.ry * 0.35;
       const lx = P3x - P0x, ly = P3y - P0y;
       const ll = Math.hypot(lx, ly) || 1;
       const perpX = -ly / ll, perpY = lx / ll;
       const KS = [0, 0.17, 0.35, 0.5, 0.67, 0.83, 1]; // where the kinks sit along the line
-      const KO = [0, 0.04, -0.025, 0.045, -0.015, 0.03, 0]; // sideways kick, × H (kept gentle: uneven, not a bolt)
+      const KO = [0, 0.04, -0.025, 0.045, -0.015, 0.03, 0]; // sideways kick, × S (kept gentle: uneven, not a bolt)
       const KW = [1.1, 0.75, 1.0, 0.65, 0.95, 0.8, 1.1]; // width at each kink, × neckR
       const SEG = KS.length - 1;
       const nx = new Float32Array(SEG + 1);
       const ny = new Float32Array(SEG + 1);
       for (let k = 0; k <= SEG; k++) {
-        const off = H * (KO[k] + (k > 0 && k < SEG ? wob(20 + k) * 0.01 : 0));
+        const off = S * (KO[k] + (k > 0 && k < SEG ? wob(20 + k) * 0.01 : 0)) * (portrait ? 1.6 : 1);
         nx[k] = P0x + lx * KS[k] + perpX * off;
         ny[k] = P0y + ly * KS[k] + perpY * off;
       }
@@ -388,14 +399,14 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
         rx: W * rx,
         ry: H * ry,
       });
-      const LA1 = L(0.1, -0.06, 0.075, 0.11, A, 11); // shoulder up and right
-      const LA2 = L(-0.07, 0.13, 0.065, 0.1, A, 12); // heel hanging down-left
-      const LB1 = L(-0.12, 0.13, 0.075, 0.08, B, 13); // low foot reaching left
-      const LB2 = L(0.05, -0.16, 0.07, 0.09, B, 14); // hump on top
-      const LB3 = L(0.14, 0.1, 0.05, 0.07, B, 15); // knuckle bottom-right
-      const LB4 = L(0.19, 0.075, 0.075, 0.03, B, 18); // spear: long, thin, poking out to the right
-      const BITE_A = L(-0.12, -0.08, 0.05, 0.07, A, 16); // notch out of the top blob's upper-left
-      const BITE_B = L(0.02, 0.2, 0.06, 0.06, B, 17); // notch out of the bottom blob's underside
+      const LA1 = portrait ? L(0.2, -0.045, 0.15, 0.05, A, 11) : L(0.1, -0.06, 0.075, 0.11, A, 11); // shoulder up and right
+      const LA2 = portrait ? L(0.04, 0.07, 0.17, 0.045, A, 12) : L(-0.07, 0.13, 0.065, 0.1, A, 12); // heel hanging down
+      const LB1 = portrait ? L(-0.26, 0.055, 0.15, 0.04, B, 13) : L(-0.12, 0.13, 0.075, 0.08, B, 13); // low foot reaching left
+      const LB2 = portrait ? L(-0.1, -0.07, 0.15, 0.045, B, 14) : L(0.05, -0.16, 0.07, 0.09, B, 14); // hump on top
+      const LB3 = portrait ? L(-0.02, 0.085, 0.14, 0.035, B, 15) : L(0.14, 0.1, 0.05, 0.07, B, 15); // knuckle underneath
+      const LB4 = portrait ? L(0.0, 0.095, 0.24, 0.016, B, 18) : L(0.19, 0.075, 0.075, 0.03, B, 18); // spear, out to the right
+      const BITE_A = portrait ? L(0.3, -0.06, 0.08, 0.03, A, 16) : L(-0.12, -0.08, 0.05, 0.07, A, 16); // notch out of the top blob
+      const BITE_B = portrait ? L(-0.2, 0.1, 0.07, 0.03, B, 17) : L(0.02, 0.2, 0.06, 0.06, B, 17); // notch out of the bottom blob
       // which part is nearest (0 top blob, 1 bottom blob, 2 neck) and where along the neck (0..1)
       let comp = 0;
       let along = 0;
@@ -438,9 +449,10 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
         return f;
       };
       // hard crops: the top blob is sliced flat along its top, the bottom blob dead straight on its right
-      const cropTop = A.y - A.ry * 0.62;
+      // (portrait: no inner crops, the screen edges crop instead)
+      const cropTop = portrait ? -Infinity : A.y - A.ry * 0.62;
       // (only the upper part is cropped, so the spear below it pokes out past the cut)
-      const cropRight = B.x + B.rx * 0.74;
+      const cropRight = portrait ? Infinity : B.x + B.rx * 0.74;
       const cropRightUntil = B.y + H * 0.04;
       const shimmer = (noise(t * 6, 0.5, seed + 33) - 0.5) * 0.12;
 
@@ -470,7 +482,8 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
               // the neck is a dashed conduit: bands of pixels travel from the top blob to the bottom one
               if (on && comp === 2 && f > 0.25) on = ((along * 16 - time * 0.0005) % 1 + 1) % 1 < 0.58;
               if (on && f > 0.95 && h0 > 0.55) kindArr[id] = 1; // tiny half-pixels on the rim
-            } else if (f > 1.4 && f < 3.2) {
+            } else if (f > 1.4 && f < 3.2 && py > Math.max(96, H * 0.12)) {
+              // (never up in the top bar strip)
               // orphans: a few loose pixels and 2–3 pixel clusters drifting well outside the shape
               const cx = (x / 4) | 0;
               const cy = (y / 4) | 0;

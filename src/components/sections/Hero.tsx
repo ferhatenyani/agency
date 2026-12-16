@@ -2,14 +2,11 @@
 
 import { useLenis } from "lenis/react";
 import { site } from "@/content/site";
-import { PixelAssemble } from "../PixelAssemble";
 import { PixelField } from "../PixelField";
-import { useIntro } from "../Providers";
 import { Reveal } from "../Reveal";
 
 export function Hero() {
   const lenis = useLenis();
-  const { ready } = useIntro();
 
   return (
     <section
@@ -50,12 +47,8 @@ export function Hero() {
 
       <div className="wrap relative z-10">
         <h1 className="sr-only">Software and Intelligence: web, mobile and AI development studio</h1>
-        {/* pixels fly in from the ribbon and snap into the headline.
-            Sized by width AND height, so all three lines clear the nav dock on any screen. */}
-        <PixelAssemble
-          start={ready}
-          delay={0.35}
-          className="text-[min(15.5vw,14svh)] leading-[0.82] font-normal tracking-[-0.05em] sm:text-[min(12.5vw,15svh)]"
+        {/* Sized by width AND height, so all three lines clear the nav dock on any screen. */}
+        <div className="text-[min(15.5vw,14svh)] leading-[0.82] font-normal tracking-[-0.05em] sm:text-[min(12.5vw,15svh)]"
         >
           <div aria-hidden>
             <span data-pxsafe className="block w-fit">Software</span>
@@ -71,7 +64,7 @@ export function Hero() {
               Intelligence</span>
             </span>
           </div>
-        </PixelAssemble>
+        </div>
       </div>
     </section>
   );
