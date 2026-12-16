@@ -12,13 +12,16 @@ export function Hero() {
   const { ready } = useIntro();
 
   return (
-    <section id="top" className="relative flex min-h-[100svh] flex-col pt-20 pb-[clamp(88px,12vh,120px)] sm:pt-24">
+    <section
+      id="top"
+      className="relative flex h-[100svh] min-h-[520px] flex-col pt-20 pb-[calc(max(12px,env(safe-area-inset-bottom))+104px)] sm:pt-24 sm:pb-[124px]"
+    >
       {/* Pixel field behind the whole hero: a thin strip over [data-pxband], plus
           the cursor's heat trail anywhere. Copy marked data-pxsafe stays clear. */}
       <PixelField variant="hero" className="absolute inset-0 z-0" />
 
-      <div className="wrap relative z-10 order-1">
-        <div className="mt-6 grid grid-cols-12 gap-x-6 sm:mt-8">
+      <div className="wrap relative z-10">
+        <div className="mt-4 grid grid-cols-12 gap-x-6 sm:mt-8">
           <Reveal onLoad delay={0.6} className="col-span-12 sm:col-span-7 sm:col-start-6 lg:col-span-4 lg:col-start-9">
             <div data-pxsafe>
               <p className="max-w-[40ch] text-[15px] leading-[1.45] text-ink/80">{site.description}</p>
@@ -42,26 +45,31 @@ export function Hero() {
         </div>
       </div>
 
-      {/* the pixel strip sits centred in this gap */}
-      <div aria-hidden data-pxband className="order-3 my-[clamp(16px,3vh,32px)] min-h-[18svh] flex-1 sm:order-2 sm:min-h-[18svh]" />
+      {/* breathing room between the intro and the headline; absorbs whatever height is left */}
+      <div aria-hidden className="min-h-[8svh] flex-1" />
 
-      <div className="wrap relative z-10 order-2 mt-8 sm:order-3 sm:mt-0">
+      <div className="wrap relative z-10">
         <h1 className="sr-only">Software and Intelligence: web, mobile and AI development studio</h1>
-        {/* pixels fly in from the ribbon and snap into the headline */}
+        {/* pixels fly in from the ribbon and snap into the headline.
+            Sized by width AND height, so all three lines clear the nav dock on any screen. */}
         <PixelAssemble
           start={ready}
           delay={0.35}
-          className="text-[17.5vw] leading-[0.86] font-light tracking-[-0.055em] sm:text-[clamp(46px,12.4vw,224px)]"
+          className="text-[min(15.5vw,14svh)] leading-[0.82] font-normal tracking-[-0.05em] sm:text-[min(12.5vw,15svh)]"
         >
-          <div aria-hidden className="flex items-baseline justify-between">
-            <span data-pxsafe>Software</span>
-            <span data-pxsafe className="font-serif text-[0.62em] italic tracking-normal text-tomato sm:hidden">&amp;</span>
-          </div>
-          <div aria-hidden className="flex items-baseline sm:justify-between sm:gap-[0.15em]">
-            <span data-pxsafe className="hidden font-serif text-[0.62em] leading-none italic tracking-normal text-tomato sm:inline sm:translate-y-[0.08em]">
-              &amp;
+          <div aria-hidden>
+            <span data-pxsafe className="block w-fit">Software</span>
+            {/* the "&" line has barely any height of its own: it hangs in the seam,
+                and "Intelligence" starts just past it, stepping down diagonally */}
+            <span className="-mt-[0.1em] -mb-[0.14em] flex h-[0.42em] items-center pl-[0.02em] sm:pl-[1.1em]">
+              <span data-pxsafe className="font-serif text-[0.78em] leading-none font-normal italic tracking-normal text-tomato">
+                &amp;
+              </span>
             </span>
-            <span data-pxsafe>Intelligence</span>
+            <span className="block pl-[0.38em] sm:pl-[1.3em]">
+              <span data-pxsafe>
+              Intelligence</span>
+            </span>
           </div>
         </PixelAssemble>
       </div>

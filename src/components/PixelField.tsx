@@ -16,8 +16,12 @@ import { colors, pixelField } from "@/content/site";
  *  - A press drops a hot burst and sends a heat ring outward. On touch screens a
  *    tap does this (no hover, and drags/scrolls do nothing).
  *
- *  variant "hero": the canvas covers the whole hero; copy marked `data-pxsafe`
- *    stays clear of pixels. When the visitor goes idle, a pixel mouse-pointer
+ *  variant "hero": the canvas covers the whole hero; the pixels fill a lopsided
+ *    dumbbell: a blob top-left, a larger blob bottom-right, joined by a narrow
+ *    S-curved neck. Cores are solid (with some 2×2 macro pixels) and dissolve
+ *    into ordered dither and half-size pixels at the rim; each blob has one
+ *    hard-cropped edge, the neck carries travelling dashes, and a few orphan
+ *    pixels float outside. The outline itself is never drawn. Copy marked `data-pxsafe` stays clear of pixels. When the visitor goes idle, a pixel mouse-pointer
  *    crawls across, leaves a heat trail and "clicks".
  *  variant "band": horizontal ribbon filling the canvas, used as a divider.
  *  tint: hex colour every pixel blends toward (contact form chips).
@@ -87,6 +91,9 @@ const ARROW = [
   "     111",
 ];
 
+// 4×4 ordered-dither matrix, thresholds in 0..1
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+
 const IDLE_MS = 4500; // quiet time before the pixel pointer shows up
 const IDLE_GAP = 3500; // pause between two passes
 const MIN_HEAT = 0.3; // below this a cell is not drawn
@@ -132,6 +139,10 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
     let blocked = new Uint8Array(0); // safe zones: never drawn
     let heat = new Float32Array(0);
     let jitter = new Float32Array(0); // fixed per-cell dither for ragged trail edges
+    // hero, per frame: band index, pixel scale (0 normal, 1 half, 2 macro 2×2 origin, 3 covered) and field value
+    let rbArr = new Int8Array(0);
+    let kindArr = new Uint8Array(0);
+    let fArr = new Float32Array(0);
     let tintMix = 0;
     let tintRgb: [number, number, number] | null = null;
     let visible = true;
@@ -212,6 +223,9 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
       rows = Math.ceil(H / cell);
       heat = new Float32Array(cols * rows);
       jitter = new Float32Array(cols * rows);
+      rbArr = new Int8Array(cols * rows);
+      kindArr = new Uint8Array(cols * rows);
+      fArr = new Float32Array(cols * rows);
       colCenter = new Float32Array(cols);
       colThick = new Float32Array(cols);
       for (let i = 0; i < jitter.length; i++) jitter[i] = (hash(i % cols, (i / cols) | 0, seed + 5) - 0.5) * 0.12;
@@ -328,15 +342,169 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
           }
       }
 
-      // 2. paint: the wave sits at its band's heat, cursor heat adds on top
+      // 2. paint: the shape sits at its band's heat, cursor heat adds on top
       const t = reduced ? 0 : time * pixelField.speed;
       const sp = reduced ? 0 : (canvas!.getBoundingClientRect().top / window.innerHeight) * 0.6;
-      for (let x = 0; x < cols; x++) {
-        const u = (x + 0.5) / cols;
-        if (hero) {
-          colCenter[x] = 0.92 - u * 0.95 + (noise(u * 2.2 + t, 3.1 + sp, seed) - 0.5) * 0.5;
-          colThick[x] = 0.34 + noise(u * 1.6 - t * 0.7, 8.3, seed + 1) * 0.42;
-        } else {
+
+      // hero shape: a lopsided dumbbell. Two organic blobs (top-left, larger one
+      // bottom-right) joined by a narrow S-curved neck. Everything is in px and
+      // drifts slowly with t / scroll so the silhouette breathes.
+      const wob = (k: number) => (noise(t * 1.5 + k * 3.1, sp + k, seed + 20) - 0.5) * 2; // -1..1
+      const A = { x: W * (0.17 + wob(1) * 0.01), y: H * (0.3 + wob(2) * 0.015), rx: W * 0.125, ry: H * 0.17 };
+      const B = { x: W * (0.8 + wob(3) * 0.01), y: H * (0.72 + wob(4) * 0.015), rx: W * 0.16, ry: H * 0.17 };
+      const neckR = H * (0.065 + wob(5) * 0.008);
+      // neck: an uneven, slightly jagged path from A's lower-right to B's upper-left.
+      // Each kink is pushed sideways off the straight line, and the width pinches
+      // and swells from kink to kink. Kinks jitter slightly over time.
+      const P0x = A.x + A.rx * 0.75, P0y = A.y + A.ry * 0.35;
+      const P3x = B.x - B.rx * 0.8, P3y = B.y - B.ry * 0.35;
+      const lx = P3x - P0x, ly = P3y - P0y;
+      const ll = Math.hypot(lx, ly) || 1;
+      const perpX = -ly / ll, perpY = lx / ll;
+      const KS = [0, 0.17, 0.35, 0.5, 0.67, 0.83, 1]; // where the kinks sit along the line
+      const KO = [0, 0.04, -0.025, 0.045, -0.015, 0.03, 0]; // sideways kick, × H (kept gentle: uneven, not a bolt)
+      const KW = [1.1, 0.75, 1.0, 0.65, 0.95, 0.8, 1.1]; // width at each kink, × neckR
+      const SEG = KS.length - 1;
+      const nx = new Float32Array(SEG + 1);
+      const ny = new Float32Array(SEG + 1);
+      for (let k = 0; k <= SEG; k++) {
+        const off = H * (KO[k] + (k > 0 && k < SEG ? wob(20 + k) * 0.01 : 0));
+        nx[k] = P0x + lx * KS[k] + perpX * off;
+        ny[k] = P0y + ly * KS[k] + perpY * off;
+      }
+      let nMinX = Infinity, nMaxX = -Infinity;
+      for (let k = 0; k <= SEG; k++) {
+        nMinX = Math.min(nMinX, nx[k] - neckR * 2);
+        nMaxX = Math.max(nMaxX, nx[k] + neckR * 2);
+      }
+      type Lobe = { x: number; y: number; rx: number; ry: number };
+      const lobe = (px: number, py: number, l: Lobe) => {
+        const dx = (px - l.x) / l.rx, dy = (py - l.y) / l.ry;
+        return Math.sqrt(dx * dx + dy * dy);
+      };
+      const L = (dx: number, dy: number, rx: number, ry: number, o: { x: number; y: number }, k: number): Lobe => ({
+        x: o.x + W * (dx + wob(k) * 0.012),
+        y: o.y + H * (dy + wob(k + 0.5) * 0.015),
+        rx: W * rx,
+        ry: H * ry,
+      });
+      const LA1 = L(0.1, -0.06, 0.075, 0.11, A, 11); // shoulder up and right
+      const LA2 = L(-0.07, 0.13, 0.065, 0.1, A, 12); // heel hanging down-left
+      const LB1 = L(-0.12, 0.13, 0.075, 0.08, B, 13); // low foot reaching left
+      const LB2 = L(0.05, -0.16, 0.07, 0.09, B, 14); // hump on top
+      const LB3 = L(0.14, 0.1, 0.05, 0.07, B, 15); // knuckle bottom-right
+      const LB4 = L(0.19, 0.075, 0.075, 0.03, B, 18); // spear: long, thin, poking out to the right
+      const BITE_A = L(-0.12, -0.08, 0.05, 0.07, A, 16); // notch out of the top blob's upper-left
+      const BITE_B = L(0.02, 0.2, 0.06, 0.06, B, 17); // notch out of the bottom blob's underside
+      // which part is nearest (0 top blob, 1 bottom blob, 2 neck) and where along the neck (0..1)
+      let comp = 0;
+      let along = 0;
+      /** normalised distance to the shape: < 1 inside, 1 on the outline */
+      const field = (px: number, py: number) => {
+        const ax = (px - A.x) / A.rx, ay = (py - A.y) / A.ry;
+        const bx = (px - B.x) / B.rx, by = (py - B.y) / B.ry;
+        // each mass is a cluster of lobes, with a bite taken out, so neither reads as an ellipse
+        const fa = Math.min(Math.sqrt(ax * ax + ay * ay), lobe(px, py, LA1), lobe(px, py, LA2));
+        const fb = Math.min(Math.sqrt(bx * bx + by * by), lobe(px, py, LB1), lobe(px, py, LB2), lobe(px, py, LB3), lobe(px, py, LB4));
+        let f = Math.max(fa, 2 - lobe(px, py, BITE_A));
+        comp = 0;
+        const fb2 = Math.max(fb, 2 - lobe(px, py, BITE_B));
+        if (fb2 < f) {
+          f = fb2;
+          comp = 1;
+        }
+        if (px > nMinX && px < nMaxX) {
+          let best = Infinity;
+          let bestS = 0;
+          let bestW = 1;
+          for (let k = 0; k < SEG; k++) {
+            const sx = nx[k + 1] - nx[k], sy = ny[k + 1] - ny[k];
+            const q = Math.max(0, Math.min(1, ((px - nx[k]) * sx + (py - ny[k]) * sy) / (sx * sx + sy * sy)));
+            const dx = px - nx[k] - sx * q, dy = py - ny[k] - sy * q;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < best) {
+              best = d2;
+              bestS = KS[k] + (KS[k + 1] - KS[k]) * q;
+              bestW = KW[k] + (KW[k + 1] - KW[k]) * q;
+            }
+          }
+          const fn = Math.sqrt(best) / (neckR * bestW);
+          if (fn < f) {
+            f = fn;
+            comp = 2;
+            along = bestS;
+          }
+        }
+        return f;
+      };
+      // hard crops: the top blob is sliced flat along its top, the bottom blob dead straight on its right
+      const cropTop = A.y - A.ry * 0.62;
+      // (only the upper part is cropped, so the spear below it pokes out past the cut)
+      const cropRight = B.x + B.rx * 0.74;
+      const cropRightUntil = B.y + H * 0.04;
+      const shimmer = (noise(t * 6, 0.5, seed + 33) - 0.5) * 0.12;
+
+      if (hero) {
+        // pass 1: decide every cell
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const id = y * cols + x;
+            rbArr[id] = -1;
+            kindArr[id] = 0;
+            fArr[id] = 9;
+            if (blocked[id]) continue;
+            const px = (x + 0.5) * cell;
+            const py = (y + 0.5) * cell;
+            const h0 = hash(x, y, seed);
+            // two octaves of edge noise: big lumps plus a finer ragged fringe
+            const f =
+              field(px, py) +
+              (noise(x * 0.09, y * 0.09 + t * 3, seed + 2) - 0.5) * 0.6 +
+              (noise(x * 0.3, y * 0.3 + t * 6, seed + 5) - 0.5) * 0.3;
+            const cropped = (comp === 0 && py < cropTop) || (comp === 1 && px > cropRight && py < cropRightUntil);
+            let on = false;
+            if (f < 1.25 && !cropped) {
+              // ordered (Bayer) dither: solid core dissolving into checker patterns at the rim
+              const fill = Math.max(0, Math.min(1, (1.2 - f) / 0.75));
+              on = BAYER[(y & 3) * 4 + (x & 3)] < fill + shimmer && h0 > 0.04;
+              // the neck is a dashed conduit: bands of pixels travel from the top blob to the bottom one
+              if (on && comp === 2 && f > 0.25) on = ((along * 16 - time * 0.0005) % 1 + 1) % 1 < 0.58;
+              if (on && f > 0.95 && h0 > 0.55) kindArr[id] = 1; // tiny half-pixels on the rim
+            } else if (f > 1.4 && f < 3.2) {
+              // orphans: a few loose pixels and 2–3 pixel clusters drifting well outside the shape
+              const cx = (x / 4) | 0;
+              const cy = (y / 4) | 0;
+              if (hash(cx, cy, seed + 31) > 0.972 && hash(x, y, seed + 32) > 0.6 && noise(x * 0.5, y * 0.5 + t * 10, seed + 34) > 0.35) {
+                on = true;
+                if (h0 > 0.7) kindArr[id] = 1;
+              }
+            }
+            if (!on) continue;
+            fArr[id] = f;
+            const pos = noise(x * 0.12 + t * 3, y * 0.12 + sp * 2, seed + 3) * 1.25 - 0.12 + (f - 0.5) * 0.2;
+            let rb = Math.max(0, Math.min(N - 1, Math.floor(pos * N)));
+            if (f > 0.9 && h0 > 0.97) rb = (rb + 3) % N; // spark pixels near the rim
+            rbArr[id] = rb;
+          }
+        }
+        // pass 2: merge some 2×2 groups deep in the cores into macro pixels
+        for (let y = 0; y + 1 < rows; y += 2)
+          for (let x = 0; x + 1 < cols; x += 2) {
+            const a = y * cols + x;
+            const ids = [a, a + 1, a + cols, a + cols + 1];
+            if (hash(x >> 1, y >> 1, seed + 40) > 0.4) continue;
+            if (!ids.every((i) => rbArr[i] >= 0 && fArr[i] < 0.55 && kindArr[i] === 0)) continue;
+            kindArr[a] = 2;
+            for (let k = 1; k < 4; k++) {
+              kindArr[ids[k]] = 3;
+              rbArr[ids[k]] = -1;
+            }
+          }
+      }
+
+      if (!hero) {
+        for (let x = 0; x < cols; x++) {
+          const u = (x + 0.5) / cols;
           colCenter[x] = 0.5 + (noise(u * 3 + t, 1.7 + sp, seed) - 0.5) * 0.55;
           colThick[x] = 0.42 + noise(u * 2.4 - t, 5.1, seed + 1) * 0.35;
         }
@@ -349,7 +517,8 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
           if (blocked[id]) continue;
           let rb = -1;
           const h0 = hash(x, y, seed);
-          if (h0 >= 0.035) {
+          if (hero) rb = rbArr[id];
+          else if (h0 >= 0.035) {
             const d = (v0 - colCenter[x]) / colThick[x];
             const ad = Math.abs(d);
             // dithered, eroding edge: the further out, the fewer pixels survive
@@ -376,7 +545,13 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
             cb += (tintRgb[2] - cb) * m;
           }
           ctx!.fillStyle = `rgb(${cr | 0} ${cg | 0} ${cb | 0})`;
-          ctx!.fillRect(x * cell, y * cell, cell - gap, cell - gap);
+          const kind = hero && rb >= 0 ? kindArr[id] : 0;
+          if (kind === 2) ctx!.fillRect(x * cell, y * cell, cell * 2 - gap, cell * 2 - gap);
+          else if (kind === 1) {
+            const sz = Math.round((cell - gap) / 2);
+            const off = jitter[id] > 0 ? cell - gap - sz : 0; // tucked into a corner of its cell
+            ctx!.fillRect(x * cell + off, y * cell + (jitter[id] > 0.03 ? 0 : off), sz, sz);
+          } else ctx!.fillRect(x * cell, y * cell, cell - gap, cell - gap);
         }
       }
 
