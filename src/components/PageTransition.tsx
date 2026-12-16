@@ -43,6 +43,28 @@ export function usePageTransition() {
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/**
+ * On-screen log for testing on a real phone: open any page with ?debug once
+ * (?debug=off clears it). Shows what the transition decided and why.
+ */
+function dbg(msg: string) {
+  if (typeof window === "undefined") return;
+  const q = new URLSearchParams(window.location.search).get("debug");
+  if (q === "off") sessionStorage.removeItem("debug");
+  else if (q !== null) sessionStorage.setItem("debug", "1");
+  if (sessionStorage.getItem("debug") !== "1") return;
+  let box = document.getElementById("vt-debug");
+  if (!box) {
+    box = document.createElement("pre");
+    box.id = "vt-debug";
+    box.style.cssText =
+      "position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;margin:0;padding:8px;z-index:2147483647;background:#000c;color:#7f7;font:11px/1.4 monospace;pointer-events:none;white-space:pre-wrap";
+    document.body.appendChild(box);
+  }
+  box.textContent += `${Math.round(performance.now())}ms ${msg}\n`;
+  box.scrollTop = box.scrollHeight;
+}
+
 export function PageTransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -50,6 +72,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   const busy = useRef(false);
   const [covered, setCovered] = useState(false);
   const sheet = useRef<HTMLDivElement>(null); // fallback transition, see navigate
+  useEffect(() => dbg(`ready | ua: ${navigator.userAgent.slice(0, 110)}`), []);
 
   // Resolved once the new route has rendered.
   const arrived = useRef<(() => void) | null>(null);
@@ -86,7 +109,11 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       const change = () => (back ? router.back() : router.push(go.href, { scroll: false }));
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      dbg(
+        `go ${"href" in go ? go.href : "back"} | VT api: ${!!document.startViewTransition} | reduce: ${reduce} | busy: ${busy.current} | lenis: ${!!lenis}`,
+      );
       if (busy.current || reduce) {
+        dbg("plain navigation (busy or reduced motion)");
         change();
         return;
       }
@@ -142,18 +169,27 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       });
 
       vt.ready.then(
-        () => setCovered(false),
-        () => setCovered(false),
+        () => {
+          dbg("VT ready: animation running");
+          setCovered(false);
+        },
+        (e) => {
+          dbg(`VT ready REJECTED: ${e?.name} ${e?.message}`);
+          setCovered(false);
+        },
       );
       try {
         await vt.finished;
+        dbg("VT finished");
+      } catch (e) {
+        dbg(`VT finished REJECTED: ${(e as Error)?.name}`);
       } finally {
         root.classList.remove("vt-back");
         setCovered(false);
         busy.current = false;
       }
     },
-    [router, place],
+    [router, place, lenis],
   );
 
   return (
