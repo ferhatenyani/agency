@@ -40,31 +40,26 @@ export function Contact() {
           <RevealLines
             as="h2"
             stagger={0.1}
-            className="text-[clamp(52px,9.6vw,168px)] leading-[0.9] font-light tracking-[-0.05em]"
+            className="text-[clamp(44px,7vw,120px)] leading-[0.9] font-light tracking-[-0.05em]"
             lines={[
-              "Have a project",
-              "in mind?",
+              "Have a project in mind?",
               <em key="cta" className="font-serif tracking-[-0.02em] text-lime">
                 Let&apos;s build it.
               </em>,
             ]}
           />
 
-        </div>
-
-        {/* Pixel band picks up the colour of the last chosen need */}
-        <div className="my-[clamp(40px,6vw,88px)] h-[clamp(72px,9vw,128px)]">
-          <PixelField variant="band" tint={tint ? colors[tint] : null} seed={21} bands={NIGHT_BANDS} />
-        </div>
-
-        <div className="wrap">
-          <div className="grid grid-cols-12 gap-x-6 gap-y-10">
+          <div className="mt-[clamp(40px,5vw,72px)] grid grid-cols-12 gap-x-6 gap-y-10">
             <div className="col-span-12 lg:col-span-9">
-              <p className="meta mb-3 text-night-mute">{contactForm.intro}</p>
+              <p className="mb-4 flex items-center gap-3 text-[clamp(18px,1.6vw,22px)] text-lime">
+                <span className="font-medium">{contactForm.intro}</span>
+                <span aria-hidden className="inline-block motion-safe:animate-bounce">↓</span>
+                <span className="meta text-night-mute">{contactForm.introHint}</span>
+              </p>
               <ContactForm onTint={setTint} />
             </div>
 
-            <Reveal className="col-span-12 lg:col-span-3 lg:pt-8">
+            <Reveal className="col-span-12 lg:col-span-3 lg:pt-[3.25rem]">
               <p className="meta text-night-mute">Or just write</p>
               <a
                 href={`mailto:${site.email}`}
@@ -74,11 +69,17 @@ export function Contact() {
                 <span className="mt-1 block h-px bg-night-ink/30 transition-colors duration-500 group-hover:bg-lime" />
               </a>
             </Reveal>
-
           </div>
+        </div>
 
+        {/* Pixel band picks up the colour of the last chosen need; it closes the form off from the footer */}
+        <div className="my-[clamp(48px,6vw,88px)] h-[clamp(72px,9vw,128px)]">
+          <PixelField variant="band" tint={tint ? colors[tint] : null} seed={21} bands={NIGHT_BANDS} />
+        </div>
+
+        <div className="wrap">
           {/* Footer index: four short columns, every link a 44px target */}
-          <div className="mt-[clamp(32px,3vw,48px)] grid grid-cols-2 gap-x-6 gap-y-6 border-t border-night-line pt-5 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-6 border-t border-night-line pt-5 md:grid-cols-4">
             <div>
               <p className="meta text-night-mute">Studio</p>
               <p className="mt-2 text-[16px] leading-[1.5]">

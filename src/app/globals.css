@@ -154,6 +154,16 @@ html.lenis body {
   animation-play-state: paused;
 }
 
+/* Blinking caret that points at the first blank of the contact form */
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.caret-blink {
+  animation: caret-blink 1.05s steps(1) infinite;
+}
+
 /* Visible keyboard focus everywhere */
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -162,7 +172,8 @@ html.lenis body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track {
+  .marquee-track,
+  .caret-blink {
     animation: none;
   }
   *,

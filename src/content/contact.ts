@@ -4,7 +4,10 @@ import type { ColorKey } from "./site";
 // Sending is not wired yet: see submitContact() in components/sections/ContactForm.tsx.
 
 export const contactForm = {
-  intro: "Tell us about it",
+  intro: "Fill in the blanks",
+  introHint: "takes 1 minute",
+  sheetLabel: "Project brief",
+  sheetNumber: "No. 04",
   needs: [
     { id: "web", label: "a website", color: "sky" },
     { id: "platform", label: "a web platform", color: "sun" },
