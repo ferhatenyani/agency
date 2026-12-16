@@ -53,36 +53,12 @@ const SLIDE: KeyframeAnimationOptions = { duration: 950, easing: "cubic-bezier(0
 const DRIFT = 0.12; // of the viewport height, as -12vh
 const DIM = 0.78; // brightness of the page underneath
 
-/**
- * On-screen log for testing on a real phone: open any page with ?debug once
- * (?debug=off clears it). Shows what the transition decided and why.
- */
-function dbg(msg: string) {
-  if (typeof window === "undefined") return;
-  const q = new URLSearchParams(window.location.search).get("debug");
-  if (q === "off") sessionStorage.removeItem("debug");
-  else if (q !== null) sessionStorage.setItem("debug", "1");
-  if (sessionStorage.getItem("debug") !== "1") return;
-  let box = document.getElementById("vt-debug");
-  if (!box) {
-    box = document.createElement("pre");
-    box.id = "vt-debug";
-    box.setAttribute(SKIP_ATTR, "");
-    box.style.cssText =
-      "position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;margin:0;padding:8px;z-index:2147483647;background:#000c;color:#7f7;font:11px/1.4 monospace;pointer-events:none;white-space:pre-wrap";
-    document.body.appendChild(box);
-  }
-  box.textContent += `${Math.round(performance.now())}ms ${msg}\n`;
-  box.scrollTop = box.scrollHeight;
-}
-
 export function PageTransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const lenis = useLenis();
   const busy = useRef(false);
   const [covered, setCovered] = useState(false);
-  useEffect(() => dbg(`ready | ua: ${navigator.userAgent.slice(0, 110)}`), []);
 
   // Resolved once the new route has rendered.
   const arrived = useRef<(() => void) | null>(null);
@@ -119,30 +95,25 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       const change = () => (back ? router.back() : router.push(go.href, { scroll: false }));
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      dbg(
-        `go ${"href" in go ? go.href : "back"} | VT api: ${!!document.startViewTransition} | reduce: ${reduce} | busy: ${busy.current} | lenis: ${!!lenis}`,
-      );
       if (busy.current || reduce) {
-        dbg("plain navigation (busy or reduced motion)");
         change();
         return;
       }
       busy.current = true;
 
       // Snapshot transition, for browsers without View Transitions (iOS Safari
-      // before 18, older Firefox, in-app browsers) and for touch screens: their browser toolbars show and hide while the
-      // page scrolls, and a View Transition is aborted by Chrome ("Viewport size
-      // changed") when that happens between its two snapshots.
+      // before 18, older Firefox, in-app browsers) and for touch screens: their
+      // browser toolbars show and hide while the page scrolls, and Chrome aborts
+      // a View Transition ("Viewport size changed") when that happens between
+      // its two snapshots.
       const touch = window.matchMedia("(pointer: coarse)").matches;
       if (!document.startViewTransition || touch) {
-        const t0 = performance.now();
         let frozen: HTMLElement | null = null;
         let dim: HTMLElement | null = null;
         let changed = false;
         try {
           frozen = freezePage();
           document.body.appendChild(frozen);
-          dbg(`snapshot transition (VT api: ${!!document.startViewTransition}, touch: ${touch}) | copy ${Math.round(performance.now() - t0)}ms`);
 
           const landed = new Promise<void>((r) => (arrived.current = r));
           setCovered(true);
@@ -152,7 +123,6 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
           await wait(0); // let the new page's effects run
           place(back);
           await nextFrame();
-          dbg(`new page ready ${Math.round(performance.now() - t0)}ms`);
 
           const h = window.innerHeight;
           const drift = h * DRIFT;
@@ -192,10 +162,8 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
           }
           setCovered(false); // entrance reveals play as the page slides in
           await Promise.all(run.map((a) => a.finished));
-          dbg(`done ${Math.round(performance.now() - t0)}ms`);
-        } catch (e) {
-          dbg(`snapshot transition failed: ${(e as Error)?.message}`);
-          if (!changed) change();
+        } catch {
+          if (!changed) change(); // copying failed: still navigate
         } finally {
           frozen?.remove();
           dim?.remove();
@@ -218,27 +186,20 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       });
 
       vt.ready.then(
-        () => {
-          dbg("VT ready: animation running");
-          setCovered(false);
-        },
-        (e) => {
-          dbg(`VT ready REJECTED: ${e?.name} ${e?.message}`);
-          setCovered(false);
-        },
+        () => setCovered(false),
+        () => setCovered(false),
       );
       try {
         await vt.finished;
-        dbg("VT finished");
-      } catch (e) {
-        dbg(`VT finished REJECTED: ${(e as Error)?.name}`);
+      } catch {
+        // skipped (e.g. the viewport resized): the navigation still happened
       } finally {
         root.classList.remove("vt-back");
         setCovered(false);
         busy.current = false;
       }
     },
-    [router, place, lenis],
+    [router, place],
   );
 
   return (
