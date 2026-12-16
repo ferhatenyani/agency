@@ -20,7 +20,7 @@ export function Hero() {
       <div className="wrap relative z-10">
         <div className="mt-4 grid grid-cols-12 gap-x-6 sm:mt-8">
           <Reveal onLoad delay={0.6} className="col-span-12 sm:col-span-7 sm:col-start-6 lg:col-span-4 lg:col-start-9">
-            <div data-pxsafe>
+            <div data-pxsafe className="flex flex-col">
               <p className="max-w-[40ch] text-[15px] leading-[1.45] text-ink/80">{site.description}</p>
               <a
                 href="#contact"
@@ -30,7 +30,7 @@ export function Hero() {
                   e.preventDefault();
                   lenis.scrollTo(el, { duration: 1.4 });
                 }}
-                className="meta group mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-[background-color,transform] duration-200 hover:bg-tomato active:scale-[0.97]"
+                className="meta group mt-5 inline-flex self-end sm:self-start min-h-12 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-[background-color,transform] duration-200 hover:bg-tomato active:scale-[0.97]"
               >
                 Start a project
                 <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">
