@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackButton } from "@/components/BackButton";
+import { TransitionLink } from "@/components/PageTransition";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Reveal, RevealLines } from "@/components/Reveal";
@@ -93,6 +94,8 @@ async function ServiceBody({ params }: { params: Promise<{ slug: string }> }) {
             <RevealLines
               className="text-[clamp(96px,18vw,300px)] leading-[0.82] font-light tracking-[-0.06em]"
               lines={[s.title]}
+              skew={14}
+              delay={0.25}
             />
             <Reveal
               delay={0.15}
@@ -221,7 +224,7 @@ async function ServiceBody({ params }: { params: Promise<{ slug: string }> }) {
 
       {/* Next */}
       {/* Next: a full-bleed band in the next service's own colour */}
-      <Link
+      <TransitionLink
         href={`/services/${next.slug}`}
         className="group block text-ink"
         style={{ background: colors[next.color] }}
@@ -248,7 +251,7 @@ async function ServiceBody({ params }: { params: Promise<{ slug: string }> }) {
             {next.summary}
           </p>
         </div>
-      </Link>
+      </TransitionLink>
     </main>
   );
 }

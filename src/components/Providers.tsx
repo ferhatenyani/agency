@@ -4,6 +4,8 @@ import { MotionConfig } from "motion/react";
 import { ReactLenis, useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { PageTransitionProvider } from "./PageTransition";
+import { readScrollStore, SCROLL_STORE } from "./scrollStore";
 
 type IntroState = {
   /** true once the loader has finished and the page may play its entrance */
@@ -26,22 +28,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <MotionConfig reducedMotion="user">
         <ReactLenis root options={{ lerp: 0.1, wheelMultiplier: 1 }}>
           <ScrollReset />
-          {children}
+          <PageTransitionProvider>{children}</PageTransitionProvider>
         </ReactLenis>
       </MotionConfig>
     </IntroContext.Provider>
   );
 }
 
-const STORE = "scroll-positions";
-
-function readStore(): Record<string, number> {
-  try {
-    return JSON.parse(sessionStorage.getItem(STORE) ?? "{}");
-  } catch {
-    return {};
-  }
-}
 
 /**
  * Lenis keeps its own scroll position, so we manage it ourselves:
@@ -66,9 +59,9 @@ function ScrollReset() {
       t = window.setTimeout(() => {
         // location changes before React renders the new page; skip the
         // clamped scroll events that happen in between.
-        const store = readStore();
+        const store = readScrollStore();
         store[window.location.pathname] = window.scrollY;
-        sessionStorage.setItem(STORE, JSON.stringify(store));
+        sessionStorage.setItem(SCROLL_STORE, JSON.stringify(store));
       }, 80);
     };
     window.addEventListener("popstate", onPop);
@@ -82,7 +75,7 @@ function ScrollReset() {
 
   useEffect(() => {
     if (!lenis) return;
-    const saved = isPop.current ? readStore()[window.location.pathname] : undefined;
+    const saved = isPop.current ? readScrollStore()[window.location.pathname] : undefined;
     isPop.current = false;
     const hash = window.location.hash;
     let frame = 0;

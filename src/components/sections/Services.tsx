@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useSpring, type MotionValue } from "motion/react";
-import Link from "next/link";
+import { TransitionLink } from "../PageTransition";
 import { useEffect, useRef, useState } from "react";
 import { colors, services } from "@/content/site";
 import { SectionLabel } from "../SectionLabel";
@@ -118,7 +118,7 @@ function ServiceRow({
 }) {
   return (
     <li className="relative overflow-hidden border-t border-line" onPointerEnter={onEnter}>
-      <Link
+      <TransitionLink
         href={`/services/${s.slug}`}
         prefetch
         className="relative grid grid-cols-12 items-start gap-x-6 gap-y-4 py-[clamp(24px,3.2vw,48px)]"
@@ -153,7 +153,7 @@ function ServiceRow({
           </ul>
         </Reveal>
 
-      </Link>
+      </TransitionLink>
     </li>
   );
 }

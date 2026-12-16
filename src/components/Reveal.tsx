@@ -1,12 +1,32 @@
 "use client";
 
-import { motion, type Variants } from "motion/react";
+import { motion, useInView, type Variants } from "motion/react";
+import { useRef, useState } from "react";
+import { useCovered } from "./PageTransition";
 import { useIntro } from "./Providers";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
+ * Whether an entrance may play: after the intro loader (`onLoad`) or once
+ * scrolled into view, and never while the page-transition sheet hides it.
+ */
+type Margin = NonNullable<Parameters<typeof useInView>[1]>["margin"];
+
+function useShow(ref: React.RefObject<Element | null>, onLoad: boolean, margin: Margin) {
+  const { ready } = useIntro();
+  const covered = useCovered();
+  const inView = useInView(ref, { once: true, margin });
+  const [shown, setShown] = useState(false);
+  const show = shown || (!covered && (onLoad ? ready : inView));
+  // Latch: once revealed, stay revealed (e.g. while the sheet covers the page on exit).
+  if (show && !shown) setShown(true);
+  return show;
+}
+
+/**
  * Detroit-style line reveal: each line slides up from behind a mask.
+ * `skew` leans the lines as they rise and straightens them as they land.
  * `onLoad` plays once the intro loader is done; otherwise plays when scrolled into view.
  */
 export function RevealLines({
@@ -15,6 +35,7 @@ export function RevealLines({
   lineClassName,
   delay = 0,
   stagger = 0.09,
+  skew = 0,
   onLoad = false,
   as = "div",
 }: {
@@ -23,10 +44,12 @@ export function RevealLines({
   lineClassName?: string;
   delay?: number;
   stagger?: number;
+  skew?: number;
   onLoad?: boolean;
   as?: "div" | "h1" | "h2" | "h3" | "p";
 }) {
-  const { ready } = useIntro();
+  const ref = useRef<HTMLElement>(null);
+  const show = useShow(ref, onLoad, "0px 0px -12% 0px");
   const MotionTag = motion[as];
 
   const container: Variants = {
@@ -34,19 +57,21 @@ export function RevealLines({
     show: { transition: { staggerChildren: stagger, delayChildren: delay } },
   };
   const line: Variants = {
-    hidden: { y: "110%" },
-    show: { y: "0%", transition: { duration: 1.05, ease: EASE } },
+    hidden: { y: "110%", skewX: -skew },
+    show: { y: "0%", skewX: 0, transition: { duration: 1.05, ease: EASE } },
   };
 
-  const trigger = onLoad
-    ? { animate: ready ? "show" : "hidden" }
-    : { whileInView: "show", viewport: { once: true, margin: "0px 0px -12% 0px" } };
-
   return (
-    <MotionTag className={className} variants={container} initial="hidden" {...trigger}>
+    <MotionTag
+      ref={ref as never}
+      className={className}
+      variants={container}
+      initial="hidden"
+      animate={show ? "show" : "hidden"}
+    >
       {lines.map((content, i) => (
         <span key={i} className="line-mask">
-          <motion.span className={`block ${lineClassName ?? ""}`} variants={line}>
+          <motion.span className={`block origin-bottom-left ${lineClassName ?? ""}`} variants={line}>
             {content}
           </motion.span>
         </span>
@@ -71,25 +96,13 @@ export function Reveal({
   y?: number;
   onLoad?: boolean;
 }) {
-  const { ready } = useIntro();
+  const ref = useRef<HTMLDivElement>(null);
+  const show = useShow(ref, onLoad, "0px 0px -10% 0px");
   const hidden = { opacity: 0, y };
   const shown = { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE, delay } };
 
-  if (onLoad) {
-    return (
-      <motion.div className={className} style={style} initial={hidden} animate={ready ? shown : hidden}>
-        {children}
-      </motion.div>
-    );
-  }
   return (
-    <motion.div
-      className={className}
-      style={style}
-      initial={hidden}
-      whileInView={shown}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-    >
+    <motion.div ref={ref} className={className} style={style} initial={hidden} animate={show ? shown : hidden}>
       {children}
     </motion.div>
   );

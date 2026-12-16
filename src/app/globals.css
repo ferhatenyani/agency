@@ -171,3 +171,61 @@ html.lenis body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------
+   Page transitions (driven by PageTransition.tsx)
+   Forward: the new page rises over the old one, which drifts up and dims.
+   Back (html.vt-back): the reverse, the current page falls away and
+   uncovers the previous one, which settles back from the drift.
+------------------------------------------------------------------- */
+::view-transition-group(root) {
+  animation-duration: 0.95s;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.95s;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+  animation-fill-mode: both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  animation-name: vt-under-out;
+}
+::view-transition-new(root) {
+  animation-name: vt-sheet-in;
+  box-shadow: 0 -24px 60px rgb(14 14 13 / 0.14);
+}
+
+html.vt-back::view-transition-old(root) {
+  z-index: 1;
+  animation-name: vt-sheet-out;
+  box-shadow: 0 -24px 60px rgb(14 14 13 / 0.14);
+}
+html.vt-back::view-transition-new(root) {
+  animation-name: vt-under-in;
+  box-shadow: none;
+}
+
+@keyframes vt-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes vt-sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes vt-under-out {
+  to {
+    transform: translateY(-12vh);
+    filter: brightness(0.78);
+  }
+}
+@keyframes vt-under-in {
+  from {
+    transform: translateY(-12vh);
+    filter: brightness(0.78);
+  }
+}

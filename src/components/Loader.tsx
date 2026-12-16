@@ -17,10 +17,13 @@ const EASE = [0.76, 0, 0.24, 1] as const;
  * Lifts away like a curtain so the hero lines reveal underneath it.
  */
 export function Loader() {
-  const { finishIntro } = useIntro();
+  const { ready, finishIntro } = useIntro();
   const lenis = useLenis();
   const router = useRouter();
-  const [visible, setVisible] = useState(true);
+  // Returning to the home page from another page: the intro already ran in this
+  // tab, so the loader never mounts (no flash of the counter over the hero).
+  const [returning] = useState(ready);
+  const [visible, setVisible] = useState(!returning);
   const [fast, setFast] = useState(false);
   const counterRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -56,6 +59,7 @@ export function Loader() {
   }, [router]);
 
   useEffect(() => {
+    if (returning) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const seen = window.sessionStorage.getItem(SEEN_KEY) === "1";
 
@@ -86,7 +90,7 @@ export function Loader() {
       },
     });
     return () => controls.stop();
-  }, [finishIntro]);
+  }, [finishIntro, returning]);
 
   return (
     <AnimatePresence>

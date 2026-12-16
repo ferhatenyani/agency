@@ -1,14 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePageTransition } from "./PageTransition";
 
 /** Returns to the previous page (scroll position is restored); falls back to the services section. */
 export function BackButton() {
-  const router = useRouter();
+  const navigate = usePageTransition();
   return (
     <button
       type="button"
-      onClick={() => (history.length > 1 ? router.back() : router.push("/#services"))}
+      onClick={() => navigate(history.length > 1 ? { back: true } : { href: "/#services" })}
       aria-label="Go back"
       className="group flex items-center gap-2 rounded-full border border-line bg-paper/85 py-[7px] pl-3 pr-4 text-[15px] font-medium text-ink backdrop-blur-md transition-colors duration-300 hover:bg-ink hover:text-paper"
     >
