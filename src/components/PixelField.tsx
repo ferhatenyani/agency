@@ -8,14 +8,15 @@ import { colors, pixelField } from "@/content/site";
  *
  * A grid of square pixels carrying a "heat" value. Heat maps to colour bands
  * (navy → cobalt → sun → orange → pink → lime core), so whatever is hot glows.
- *  - The ribbon: a fixed, noise-shaped strip of pixels sitting at a base heat.
+ *  - The ribbon: a drifting, noise-driven wave of pixels (diagonal in the hero) with
+ *    a dithered, eroding edge; scroll shifts its phase. It sits at a base heat.
  *  - The cursor pours heat into the grid as it moves (a soft gaussian brush
  *    stamped along its path), which paints a glowing thermal trail anywhere
  *    on the canvas and heats the ribbon up where it passes. Heat fades fast.
- *  - A press drops a hot burst and sends a heat ring outward.
+ *  - A press drops a hot burst and sends a heat ring outward. On touch screens a
+ *    tap does this (no hover, and drags/scrolls do nothing).
  *
- *  variant "hero": the canvas covers the whole hero. The ribbon is a thin strip
- *    placed over the element marked `data-pxband`; copy marked `data-pxsafe`
+ *  variant "hero": the canvas covers the whole hero; copy marked `data-pxsafe`
  *    stays clear of pixels. When the visitor goes idle, a pixel mouse-pointer
  *    crawls across, leaves a heat trail and "clicks".
  *  variant "band": horizontal ribbon filling the canvas, used as a divider.
@@ -126,7 +127,8 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
     let cell = 16;
     let cols = 0;
     let rows = 0;
-    let ribbon = new Int8Array(0); // band index per cell, -1 = empty
+    let colCenter = new Float32Array(0); // wave centre per column (recomputed per frame)
+    let colThick = new Float32Array(0);
     let blocked = new Uint8Array(0); // safe zones: never drawn
     let heat = new Float32Array(0);
     let jitter = new Float32Array(0); // fixed per-cell dither for ragged trail edges
@@ -176,61 +178,22 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
     }
 
     function build() {
-      ribbon = new Int8Array(cols * rows).fill(-1);
       blocked = new Uint8Array(cols * rows);
-
-      // where the ribbon lives (in cells)
-      let top = 0;
-      let bottom = rows;
-      if (root) {
-        const canvasBox = layoutRect(canvas!, root);
-        const band = root.querySelector<HTMLElement>("[data-pxband]");
-        if (band) {
-          const b = layoutRect(band, root);
-          const thick = Math.min(b.h * 0.85, Math.max(cell * 5, window.innerHeight * (W < 640 ? 0.13 : 0.17)));
-          const mid = b.y - canvasBox.y + b.h / 2;
-          top = Math.round((mid - thick / 2) / cell);
-          bottom = Math.round((mid + thick / 2) / cell);
-        }
-        // safe zones with a dithered 1–2 cell falloff
-        for (const el of root.querySelectorAll<HTMLElement>("[data-pxsafe]")) {
-          if (!el.offsetWidth) continue;
-          const r = layoutRect(el, root);
-          const x0 = (r.x - canvasBox.x) / cell;
-          const y0 = (r.y - canvasBox.y) / cell;
-          const x1 = x0 + r.w / cell;
-          const y1 = y0 + r.h / cell;
-          for (let y = Math.max(0, Math.floor(y0) - 3); y < Math.min(rows, Math.ceil(y1) + 3); y++)
-            for (let x = Math.max(0, Math.floor(x0) - 3); x < Math.min(cols, Math.ceil(x1) + 3); x++) {
-              const dist = Math.max(Math.max(x0 - (x + 1), x - x1, 0), Math.max(y0 - (y + 1), y - y1, 0));
-              if (dist < 0.5 || (dist < 2.5 && hash(x, y, seed + 9) > (dist - 0.5) / 2)) blocked[y * cols + x] = 1;
-            }
-        }
-      }
-      const span = Math.max(1, bottom - top);
-
-      for (let x = 0; x < cols; x++) {
-        const u = (x + 0.5) / cols;
-        // strip: flat-ish base, ragged top that rises left → right
-        const base = bottom - Math.round(noise(u * 9, 1.3, seed) * 1.4);
-        const thick = hero
-          ? span * Math.min(1, 0.5 + 0.5 * u + (noise(u * 4.5, 7.7, seed + 1) - 0.5) * 0.45)
-          : span * (0.55 + noise(u * 3, 5.1, seed + 1) * 0.45);
-        const start = base - thick;
-        for (let y = Math.max(0, Math.floor(start) - 2); y < Math.min(rows, base); y++) {
-          const d = (y + 0.5 - start) / thick; // 0 top .. 1 bottom
-          const h = hash(x, y, seed);
-          if (d < 0) {
-            // a few stray pixels just above the strip
-            if (h > 0.94 + d * 0.1) continue;
-          } else if (d < 0.3 && h > 0.25 + d * 2.8) continue; // ragged, eroding top edge
-          if (h < 0.03) continue; // sparse holes read as texture
-          const id = y * cols + x;
-          if (blocked[id]) continue;
-          // colour band from top (cool) to bottom (hot), with a noisy wobble
-          const pos = Math.max(0, d) + (noise(x * 0.22, y * 0.22, seed + 3) - 0.5) * 0.35;
-          ribbon[id] = Math.max(0, Math.min(N - 1, Math.floor(pos * N)));
-        }
+      if (!root) return;
+      const canvasBox = layoutRect(canvas!, root);
+      // safe zones with a dithered 1–2 cell falloff
+      for (const el of root.querySelectorAll<HTMLElement>("[data-pxsafe]")) {
+        if (!el.offsetWidth) continue;
+        const r = layoutRect(el, root);
+        const x0 = (r.x - canvasBox.x) / cell;
+        const y0 = (r.y - canvasBox.y) / cell;
+        const x1 = x0 + r.w / cell;
+        const y1 = y0 + r.h / cell;
+        for (let y = Math.max(0, Math.floor(y0) - 3); y < Math.min(rows, Math.ceil(y1) + 3); y++)
+          for (let x = Math.max(0, Math.floor(x0) - 3); x < Math.min(cols, Math.ceil(x1) + 3); x++) {
+            const dist = Math.max(Math.max(x0 - (x + 1), x - x1, 0), Math.max(y0 - (y + 1), y - y1, 0));
+            if (dist < 0.5 || (dist < 2.5 && hash(x, y, seed + 9) > (dist - 0.5) / 2)) blocked[y * cols + x] = 1;
+          }
       }
     }
 
@@ -249,6 +212,8 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
       rows = Math.ceil(H / cell);
       heat = new Float32Array(cols * rows);
       jitter = new Float32Array(cols * rows);
+      colCenter = new Float32Array(cols);
+      colThick = new Float32Array(cols);
       for (let i = 0; i < jitter.length; i++) jitter[i] = (hash(i % cols, (i / cols) | 0, seed + 5) - 0.5) * 0.12;
       build();
     }
@@ -363,13 +328,38 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
           }
       }
 
-      // 2. paint: ribbon sits at its band's heat, cursor heat adds on top
+      // 2. paint: the wave sits at its band's heat, cursor heat adds on top
+      const t = reduced ? 0 : time * pixelField.speed;
+      const sp = reduced ? 0 : (canvas!.getBoundingClientRect().top / window.innerHeight) * 0.6;
+      for (let x = 0; x < cols; x++) {
+        const u = (x + 0.5) / cols;
+        if (hero) {
+          colCenter[x] = 0.92 - u * 0.95 + (noise(u * 2.2 + t, 3.1 + sp, seed) - 0.5) * 0.5;
+          colThick[x] = 0.34 + noise(u * 1.6 - t * 0.7, 8.3, seed + 1) * 0.42;
+        } else {
+          colCenter[x] = 0.5 + (noise(u * 3 + t, 1.7 + sp, seed) - 0.5) * 0.55;
+          colThick[x] = 0.42 + noise(u * 2.4 - t, 5.1, seed + 1) * 0.35;
+        }
+      }
       const gap = cell > 14 ? 2 : 1.5;
       for (let y = 0; y < rows; y++) {
+        const v0 = (y + 0.5) / rows;
         for (let x = 0; x < cols; x++) {
           const id = y * cols + x;
           if (blocked[id]) continue;
-          const rb = ribbon[id];
+          let rb = -1;
+          const h0 = hash(x, y, seed);
+          if (h0 >= 0.035) {
+            const d = (v0 - colCenter[x]) / colThick[x];
+            const ad = Math.abs(d);
+            // dithered, eroding edge: the further out, the fewer pixels survive
+            const erode = 0.62 + noise(x * 0.35, y * 0.35 + t * 6, seed + 2) * 0.5;
+            if (ad <= erode + 0.25 && !(ad > erode && h0 > 1 - (erode + 0.25 - ad) * 4)) {
+              const pos = (d + 1) / 2 + (noise(x * 0.18 + t * 3, y * 0.18 + sp * 2, seed + 3) - 0.5) * 0.45;
+              rb = Math.max(0, Math.min(N - 1, Math.floor(pos * N)));
+              if (ad > erode * 0.8 && h0 > 0.97) rb = (rb + 3) % N; // spark pixels near the edge
+            }
+          }
           const ht = heat[id];
           let v: number;
           if (rb >= 0) v = thr[rb] + 0.02 + ht * 0.9;
@@ -391,7 +381,7 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
       }
 
       if (tip) drawBot();
-      return busy;
+      return busy || (visible && !reduced); // the wave keeps drifting while on screen
     }
 
     // render loop that only runs while something is moving or cooling down
@@ -413,6 +403,7 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
 
     resize();
     draw(performance.now());
+    wake();
 
     const ro = new ResizeObserver(() => {
       resize();
@@ -427,6 +418,7 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      if (visible) wake();
     });
     io.observe(canvas);
 
@@ -462,15 +454,33 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
       pointer.active = true;
       wake();
     };
-    const onDown = (e: PointerEvent) => {
-      lastInput = performance.now();
-      if (e.pointerType !== "mouse" || reduced) return;
+    const press = (e: PointerEvent) => {
+      if (reduced) return;
       const p = local(e);
       if (!p.inside) return;
       if ((e.target as Element | null)?.closest?.("a,button,input,textarea,select,label")) return;
+      bot.on = false;
       dep(p.x, p.y, 1, sig * 2.2); // hot burst
       ripples.push({ x: p.x, y: p.y, t0: performance.now() });
       wake();
+    };
+    // touch / pen: only a clean tap counts, so scrolling or dragging stays quiet
+    let tap: { id: number; x: number; y: number; t: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      lastInput = performance.now();
+      if (e.pointerType === "mouse") return press(e);
+      tap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp };
+    };
+    const onUp = (e: PointerEvent) => {
+      lastInput = performance.now();
+      const d = tap;
+      tap = null;
+      if (!d || d.id !== e.pointerId || e.pointerType === "mouse") return;
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || e.timeStamp - d.t > 500) return;
+      press(e);
+    };
+    const onCancel = () => {
+      tap = null; // the browser took the gesture for scrolling
     };
     const onLeaveWindow = () => {
       pointer.active = false;
@@ -479,6 +489,8 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onCancel, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeaveWindow);
 
     return () => {
@@ -489,6 +501,8 @@ export function PixelField({ variant = "hero", tint = null, className, bands, se
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
       document.documentElement.removeEventListener("pointerleave", onLeaveWindow);
     };
   }, [variant, bands, seed]);

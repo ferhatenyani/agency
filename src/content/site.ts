@@ -34,6 +34,7 @@ export type ColorKey = keyof typeof colors;
 export const pixelField = {
   bands: ["#15183a", "#2a44ff", "#ffc23d", "#e2552b", "#ff8ccf", "#d2f53c"], // navy, cobalt, sun, orange, pink, lime
   cell: { desktop: 16, mobile: 13 },
+  speed: 0.00012, // drift speed of the wave
   cursorRadius: 120, // px, how far the cursor pushes pixels away
 };
 
