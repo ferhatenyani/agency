@@ -1,25 +1,19 @@
 import type { ColorKey } from "./site";
 
-// Copy and options for the contact form ("mad-lib" sentence form).
+// Options for the contact form ("mad-lib" sentence form). Labels live in the
+// dictionary under `form.needs` / `form.budgets`, keyed by these ids.
 // Sending is not wired yet: see submitContact() in components/sections/ContactForm.tsx.
 
 export const contactForm = {
-  intro: "Fill in the blanks",
-  introHint: "takes 1 minute",
-  sheetLabel: "Project brief",
-  sheetNumber: "No. 04",
   needs: [
-    { id: "web", label: "a website", color: "sky" },
-    { id: "platform", label: "a web platform", color: "sun" },
-    { id: "mobile", label: "a mobile app", color: "mint" },
-    { id: "ai", label: "an AI product", color: "lime" },
-    { id: "design", label: "a design system", color: "tomato" },
-  ] as { id: string; label: string; color: ColorKey }[],
-  budgets: ["< 20k", "20 – 50k", "50 – 100k", "100k +", "Not sure yet"],
-  submit: "Send it",
-  sending: "Sending",
-  success: {
-    title: "Got it.",
-    body: "We read every message and reply within two working days.",
-  },
+    { id: "web", color: "sky" },
+    { id: "platform", color: "sun" },
+    { id: "mobile", color: "mint" },
+    { id: "ai", color: "lime" },
+    { id: "design", color: "tomato" },
+  ] as const satisfies readonly { id: string; color: ColorKey }[],
+  budgets: ["lt20", "20to50", "50to100", "gt100", "unsure"] as const,
 };
+
+export type NeedId = (typeof contactForm.needs)[number]["id"];
+export type BudgetId = (typeof contactForm.budgets)[number];

@@ -4,6 +4,8 @@ import { motion } from "motion/react";
 import { useLenis } from "lenis/react";
 import { useEffect, useState } from "react";
 import { nav, site } from "@/content/site";
+import { useI18n } from "@/i18n/I18nProvider";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { LocalTime } from "./LocalTime";
 import { useIntro } from "./Providers";
 
@@ -27,6 +29,7 @@ function useScrollTo() {
  */
 export function TopBar() {
   const { ready } = useIntro();
+  const { t } = useI18n();
   const scrollTo = useScrollTo();
   const pill = "rounded-full border border-line bg-paper/85 text-ink backdrop-blur-md";
 
@@ -49,21 +52,24 @@ export function TopBar() {
 
         <LocalTime className={`meta hidden justify-self-center px-3 py-1.5 font-mono md:block ${pill}`} />
 
-        <a
-          href="#contact"
-          onClick={scrollTo("contact")}
-          className="group pointer-events-auto relative justify-self-end overflow-hidden rounded-full bg-lime px-[18px] py-[9px] text-[14px] text-ink shadow-[inset_0_0_0_1px_rgb(14_14_13/0.12)] transition-colors duration-300 hover:bg-tomato"
-        >
-          <span className="relative block transition-transform duration-500 ease-out group-hover:-translate-y-[150%]">
-            Let&apos;s talk
-          </span>
-          <span
-            aria-hidden
-            className="absolute inset-0 flex translate-y-[150%] items-center justify-center transition-transform duration-500 ease-out group-hover:translate-y-0"
+        <div className="flex items-center gap-2 justify-self-end">
+          <LanguageSwitcher />
+          <a
+            href="#contact"
+            onClick={scrollTo("contact")}
+            className="group pointer-events-auto relative overflow-hidden rounded-full bg-lime px-[18px] py-[9px] text-[14px] text-ink shadow-[inset_0_0_0_1px_rgb(14_14_13/0.12)] transition-colors duration-300 hover:bg-tomato"
           >
-            Let&apos;s talk
-          </span>
-        </a>
+            <span className="relative block transition-transform duration-500 ease-out group-hover:-translate-y-[150%]">
+              {t.common.letsTalk}
+            </span>
+            <span
+              aria-hidden
+              className="absolute inset-0 flex translate-y-[150%] items-center justify-center transition-transform duration-500 ease-out group-hover:translate-y-0"
+            >
+              {t.common.letsTalk}
+            </span>
+          </a>
+        </div>
       </div>
     </motion.header>
   );
@@ -72,12 +78,13 @@ export function TopBar() {
 /** Phantom-style floating pill navigation with a sliding active indicator. */
 export function PillNav() {
   const { ready } = useIntro();
+  const { t } = useI18n();
   const scrollTo = useScrollTo();
   const [active, setActive] = useState<string | null>(null);
 
   useEffect(() => {
     const sections = nav
-      .map((n) => document.getElementById(n.id))
+      .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => !!el);
 
     const observer = new IntersectionObserver(
@@ -103,18 +110,18 @@ export function PillNav() {
 
   return (
     <motion.nav
-      aria-label="Primary"
+      aria-label={t.nav.aria}
       initial={{ opacity: 0, y: 24 }}
       animate={ready ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 0.8, ease: EASE, delay: 0.9 }}
       className="fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-50 max-w-[calc(100vw-1.5rem)] -translate-x-1/2 sm:bottom-6"
     >
       <ul className="flex items-stretch gap-0.5 rounded-full border border-white/10 bg-night/80 p-1 text-night-ink shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)] backdrop-blur-xl sm:gap-1 sm:p-1.5">
-        {nav.map((item) => {
-          const isActive = active === item.id;
-          const isCta = item.id === "contact";
+        {nav.map((id) => {
+          const isActive = active === id;
+          const isCta = id === "contact";
           return (
-            <li key={item.id} className="relative">
+            <li key={id} className="relative">
               {isActive && (
                 <motion.span
                   layoutId="pill-active"
@@ -123,14 +130,14 @@ export function PillNav() {
                 />
               )}
               <a
-                href={`#${item.id}`}
-                onClick={scrollTo(item.id)}
+                href={`#${id}`}
+                onClick={scrollTo(id)}
                 aria-current={isActive ? "true" : undefined}
                 className={`relative flex h-10 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-[13px] tracking-[0.01em] transition-colors duration-300 active:scale-95 min-[400px]:px-4 sm:h-12 sm:px-6 sm:text-[15px] ${
                   isActive ? "text-night" : isCta ? "bg-lime/15 text-lime hover:bg-lime/25" : "hover:bg-white/10"
                 }`}
               >
-                {item.label}
+                {t.nav[id]}
               </a>
             </li>
           );

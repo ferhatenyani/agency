@@ -4,6 +4,7 @@ import { motion, useSpring, type MotionValue } from "motion/react";
 import { TransitionLink } from "../PageTransition";
 import { useEffect, useRef, useState } from "react";
 import { colors, services } from "@/content/site";
+import { useI18n } from "@/i18n/I18nProvider";
 import { SectionLabel } from "../SectionLabel";
 import { Reveal, RevealLines } from "../Reveal";
 
@@ -15,6 +16,7 @@ import { Reveal, RevealLines } from "../Reveal";
 const SPRING = { type: "spring", bounce: 0, duration: 0.5 } as const;
 
 export function Services() {
+  const { t } = useI18n();
   const [active, setActive] = useState<string | null>(null);
   const x = useSpring(0, SPRING);
   const y = useSpring(0, SPRING);
@@ -23,12 +25,12 @@ export function Services() {
     <section id="services" className="section">
       <div className="wrap">
         <div className="mb-[clamp(48px,8vw,120px)] grid grid-cols-12 gap-x-6 gap-y-6">
-          <SectionLabel index="01" label="Services" color="tomato" className="col-span-12 md:col-span-3 md:pt-[0.55em]" />
+          <SectionLabel index="01" label={t.services.label} color="tomato" className="col-span-12 md:col-span-3 md:pt-[0.55em]" />
           <Reveal delay={0.08} className="col-span-12 md:col-span-9 lg:col-span-8">
             <h2 className="text-[clamp(26px,3.3vw,52px)] leading-[1.1] font-light tracking-[-0.025em]">
-              From first sketch to a{" "}
-              <em className="font-serif tracking-normal">shipped</em> product. We cover the web, the
-              phone in your pocket and the AI that ties them together.
+              {t.services.heading.before}
+              <em className="font-serif tracking-normal">{t.services.heading.em}</em>
+              {t.services.heading.after}
             </h2>
           </Reveal>
         </div>
@@ -116,6 +118,8 @@ function ServiceRow({
   on: boolean;
   onEnter: (e: React.PointerEvent) => void;
 }) {
+  const { t } = useI18n();
+  const copy = t.services.items[s.slug];
   return (
     <li className="relative overflow-hidden border-t border-line" onPointerEnter={onEnter}>
       <TransitionLink
@@ -136,18 +140,18 @@ function ServiceRow({
           as="h3"
           className="col-span-10 text-[clamp(64px,9vw,150px)] leading-[0.9] font-light tracking-[-0.05em] md:col-span-6"
           lineClassName={`transition-transform duration-500 ease-[var(--ease-out)] ${on ? "translate-x-3" : ""}`}
-          lines={[s.title]}
+          lines={[copy.title]}
         />
 
         <Reveal delay={0.12} className="col-span-12 md:col-span-5 md:pt-[0.6em]">
-          <p className="max-w-[40ch] text-[16px] leading-[1.5]">{s.summary}</p>
+          <p className="max-w-[40ch] text-[16px] leading-[1.5]">{copy.summary}</p>
           <ul className="mt-4 flex flex-wrap gap-1.5">
-            {s.tags.map((t) => (
+            {copy.tags.map((tag) => (
               <li
-                key={t}
+                key={tag}
                 className="rounded-full border border-current/20 px-2.5 py-1 font-mono text-[11px] uppercase opacity-75"
               >
-                {t}
+                {tag}
               </li>
             ))}
           </ul>

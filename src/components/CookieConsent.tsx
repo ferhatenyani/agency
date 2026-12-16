@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useState } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useIntro } from "./Providers";
 
 const STORAGE_KEY = "cookie-consent";
@@ -28,6 +29,7 @@ export function readConsent(): Consent | null {
  */
 export function CookieConsent() {
   const { ready } = useIntro();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [analytics, setAnalytics] = useState(false);
@@ -72,10 +74,10 @@ export function CookieConsent() {
           initial={{ opacity: 0, y: 24, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", bounce: 0, duration: 0.5 } }}
           exit={{ opacity: 0, y: 24, scale: 0.98, transition: { duration: 0.25 } }}
-          className="fixed inset-x-3 bottom-[calc(max(12px,env(safe-area-inset-bottom))+76px)] z-[90] origin-bottom rounded-[18px] bg-night/95 p-2 pl-4 text-night-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/0.5)] backdrop-blur-xl sm:inset-x-auto sm:right-5 sm:bottom-5 sm:max-w-[480px]"
+          className="fixed inset-x-3 bottom-[calc(max(12px,env(safe-area-inset-bottom))+76px)] z-[90] origin-bottom rounded-[18px] bg-night/95 p-2 ps-4 text-night-ink shadow-[0_24px_60px_-20px_rgb(0_0_0/0.5)] backdrop-blur-xl sm:inset-x-auto sm:end-5 sm:bottom-5 sm:max-w-[480px]"
         >
           <h2 id={titleId} className={prefsOpen ? "pt-3 pb-1 text-[20px] font-light tracking-[-0.02em]" : "sr-only"}>
-            Cookie settings
+            {t.cookies.title}
           </h2>
 
           <AnimatePresence initial={false}>
@@ -85,16 +87,15 @@ export function CookieConsent() {
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-                className="overflow-hidden pr-2"
+                className="overflow-hidden pe-2"
               >
                 <p className="mt-1 text-[14px] leading-[1.5] text-night-ink/75">
-                  Necessary cookies keep the site working. The others help us understand how it is used.
-                  You can change this any time from the footer.
+                  {t.cookies.body}
                 </p>
                 <ul className="mt-3 divide-y divide-night-line border-y border-night-line font-mono text-[12px] uppercase">
-                  <Toggle label="Necessary" checked disabled />
-                  <Toggle label="Analytics" checked={analytics} onChange={setAnalytics} />
-                  <Toggle label="Marketing" checked={marketing} onChange={setMarketing} />
+                  <Toggle label={t.cookies.necessary} note={t.cookies.alwaysOn} checked disabled />
+                  <Toggle label={t.cookies.analytics} checked={analytics} onChange={setAnalytics} />
+                  <Toggle label={t.cookies.marketing} checked={marketing} onChange={setMarketing} />
                 </ul>
               </motion.div>
             )}
@@ -103,13 +104,13 @@ export function CookieConsent() {
           <div className={`flex flex-wrap items-center gap-2 ${prefsOpen ? "mt-3 pb-1" : ""}`}>
             {!prefsOpen && (
               <p className="min-w-0 flex-1 text-[13px] leading-[1.35] text-night-ink/85">
-                A few cookies to measure visits.{" "}
+                {t.cookies.short}{" "}
                 <button
                   type="button"
                   onClick={() => setPrefsOpen(true)}
                   className="underline underline-offset-4 hover:text-lime"
                 >
-                  Choose
+                  {t.cookies.choose}
                 </button>
               </p>
             )}
@@ -120,17 +121,17 @@ export function CookieConsent() {
                   onClick={() => setPrefsOpen(false)}
                   className="min-h-11 px-3 font-mono text-[12px] uppercase underline underline-offset-4 hover:text-lime"
                 >
-                  Back
+                  {t.cookies.back}
                 </button>
                 <PillButton primary onClick={() => save(analytics, marketing)}>
-                  Save choices
+                  {t.cookies.save}
                 </PillButton>
               </>
             ) : (
               <>
-                <PillButton onClick={() => save(false, false)}>No</PillButton>
+                <PillButton onClick={() => save(false, false)}>{t.cookies.no}</PillButton>
                 <PillButton primary onClick={() => save(true, true)}>
-                  OK
+                  {t.cookies.ok}
                 </PillButton>
               </>
             )}
@@ -158,18 +159,21 @@ function PillButton({
         primary ? "bg-lime text-ink hover:bg-night-ink" : "border border-night-line hover:border-night-ink"
       }`}
     >
-      {children}
+      {/* own box, so a language switch rolls the label and not the pill */}
+      <span className="block">{children}</span>
     </button>
   );
 }
 
 function Toggle({
   label,
+  note,
   checked,
   disabled,
   onChange,
 }: {
   label: string;
+  note?: string;
   checked: boolean;
   disabled?: boolean;
   onChange?: (v: boolean) => void;
@@ -179,7 +183,7 @@ function Toggle({
       <label className="flex cursor-pointer items-center justify-between py-3 aria-disabled:cursor-default" aria-disabled={disabled}>
         <span>
           {label}
-          {disabled && <span className="ml-2 text-night-mute">Always on</span>}
+          {note && <span className="ms-2 text-night-mute">{note}</span>}
         </span>
         <input
           type="checkbox"
@@ -190,7 +194,7 @@ function Toggle({
         />
         <span
           aria-hidden
-          className="relative h-5 w-9 rounded-full bg-night-2 ring-1 ring-night-line transition-colors peer-checked:bg-lime peer-disabled:opacity-50 peer-focus-visible:outline-2 peer-focus-visible:outline-accent after:absolute after:top-0.5 after:left-0.5 after:h-4 after:w-4 after:rounded-full after:bg-paper after:shadow after:transition-transform peer-checked:after:translate-x-4"
+          className="relative h-5 w-9 rounded-full bg-night-2 ring-1 ring-night-line transition-colors peer-checked:bg-lime peer-disabled:opacity-50 peer-focus-visible:outline-2 peer-focus-visible:outline-accent after:absolute after:top-0.5 after:start-0.5 after:h-4 after:w-4 after:rounded-full after:bg-paper after:shadow after:transition-transform peer-checked:after:translate-x-4"
         />
       </label>
     </li>

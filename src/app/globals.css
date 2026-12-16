@@ -164,6 +164,23 @@ html.lenis body {
   animation: caret-blink 1.05s steps(1) infinite;
 }
 
+/* ------------------------------------------------------------------
+   i18n
+------------------------------------------------------------------- */
+/* Set by the boot script when the visitor's language is not the server's
+   English: hide the page until React has rendered it in that language.
+   Fallback: shown anyway after 2.5s if scripts never run. */
+html.i18n-pending body {
+  visibility: hidden;
+  animation: i18n-unhide 0s 2.5s forwards;
+}
+@keyframes i18n-unhide {
+  to {
+    visibility: visible;
+  }
+}
+
+
 /* Visible keyboard focus everywhere */
 :focus-visible {
   outline: 2px solid var(--accent);

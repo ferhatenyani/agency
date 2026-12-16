@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { projects, type Project } from "@/content/projects";
 import { colors } from "@/content/site";
+import { useI18n } from "@/i18n/I18nProvider";
 import { SectionLabel } from "../SectionLabel";
 import { Reveal, RevealLines } from "../Reveal";
 
@@ -15,6 +16,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
  * Mobile: a full-bleed swipe carousel with snap points and a live counter.
  */
 export function Work() {
+  const { t } = useI18n();
   const trackRef = useRef<HTMLUListElement>(null);
   const [current, setCurrent] = useState(0);
 
@@ -30,25 +32,25 @@ export function Work() {
     <section id="work" className="section pt-0">
       <div className="wrap">
         <div className="mb-[clamp(40px,8vw,120px)] grid grid-cols-12 items-end gap-x-6 gap-y-6 pt-[var(--section-y)]">
-          <SectionLabel index="02" label="Selected work" color="sky" className="col-span-12 self-start md:col-span-3" />
+          <SectionLabel index="02" label={t.work.label} color="sky" className="col-span-12 self-start md:col-span-3" />
           <RevealLines
             as="h2"
             className="col-span-9 text-[clamp(64px,9vw,150px)] leading-[0.9] font-light tracking-[-0.05em] md:col-span-7"
             lines={[
-              "Selected",
+              t.work.title1,
               <em key="w" className="font-serif tracking-[-0.02em]">
-                work
+                {t.work.title2}
               </em>,
             ]}
           />
-          <Reveal delay={0.1} className="col-span-3 text-right md:col-span-2">
+          <Reveal delay={0.1} className="col-span-3 text-end md:col-span-2">
             <p className="meta">
               <span className="font-mono md:hidden">
                 {String(current + 1).padStart(2, "0")}/{String(projects.length).padStart(2, "0")}
               </span>
               <span className="hidden md:inline">({String(projects.length).padStart(2, "0")})</span>
               <br />
-              <span className="text-mute">Concepts</span>
+              <span className="text-mute">{t.work.concepts}</span>
             </p>
           </Reveal>
         </div>
@@ -86,6 +88,8 @@ export function Work() {
 }
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const { t } = useI18n();
+  const copy = t.work.projects[project.slug];
   const color = colors[project.color];
   const content = (
     <>
@@ -101,7 +105,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             {project.image ? (
               <Image
                 src={project.image}
-                alt={`${project.client}: ${project.title}`}
+                alt={`${project.client}: ${copy.title}`}
                 fill
                 sizes="(min-width: 768px) 50vw, 84vw"
                 className="object-cover"
@@ -111,8 +115,8 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             )}
           </div>
         </motion.div>
-        <span className="meta absolute top-3 left-3 rounded-full bg-paper/90 px-2.5 py-1 font-mono text-ink backdrop-blur">
-          ({String(index + 1).padStart(2, "0")}){project.concept ? " Concept" : ""}
+        <span className="meta absolute top-3 start-3 rounded-full bg-paper/90 px-2.5 py-1 font-mono text-ink backdrop-blur">
+          ({String(index + 1).padStart(2, "0")}){project.concept ? ` ${t.work.concept}` : ""}
         </span>
       </div>
 
@@ -122,14 +126,14 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             <span aria-hidden className="h-2.5 w-2.5 shrink-0" style={{ background: color }} />
             {project.client}
           </p>
-          <p className="mt-0.5 text-[16px] leading-snug text-mute md:text-[18px]">{project.title}</p>
+          <p className="mt-0.5 text-[16px] leading-snug text-mute md:text-[18px]">{copy.title}</p>
         </div>
         <span className="pt-1 font-mono text-[12px] text-mute">{project.year}</span>
       </div>
       <ul className="mt-3 flex flex-wrap gap-1.5">
-        {project.tags.map((t) => (
-          <li key={t} className="rounded-full bg-paper-2 px-2.5 py-1 font-mono text-[11px] uppercase text-ink/70">
-            {t}
+        {copy.tags.map((tag) => (
+          <li key={tag} className="rounded-full bg-paper-2 px-2.5 py-1 font-mono text-[11px] uppercase text-ink/70">
+            {tag}
           </li>
         ))}
       </ul>

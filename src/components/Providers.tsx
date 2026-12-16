@@ -4,6 +4,7 @@ import { MotionConfig } from "motion/react";
 import { ReactLenis, useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { I18nProvider } from "@/i18n/I18nProvider";
 import { PageTransitionProvider } from "./PageTransition";
 import { readScrollStore, SCROLL_STORE } from "./scrollStore";
 
@@ -24,14 +25,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const finishIntro = useCallback(() => setReady(true), []);
 
   return (
-    <IntroContext.Provider value={{ ready, finishIntro }}>
-      <MotionConfig reducedMotion="user">
-        <ReactLenis root options={{ lerp: 0.1, wheelMultiplier: 1 }}>
-          <ScrollReset />
-          <PageTransitionProvider>{children}</PageTransitionProvider>
-        </ReactLenis>
-      </MotionConfig>
-    </IntroContext.Provider>
+    <I18nProvider>
+      <IntroContext.Provider value={{ ready, finishIntro }}>
+        <MotionConfig reducedMotion="user">
+          <ReactLenis root options={{ lerp: 0.1, wheelMultiplier: 1 }}>
+            <ScrollReset />
+            <PageTransitionProvider>{children}</PageTransitionProvider>
+          </ReactLenis>
+        </MotionConfig>
+      </IntroContext.Provider>
+    </I18nProvider>
   );
 }
 

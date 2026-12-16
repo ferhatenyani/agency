@@ -5,6 +5,7 @@ import { useLenis } from "lenis/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { services, site } from "@/content/site";
+import { useI18n } from "@/i18n/I18nProvider";
 import { LocalTime } from "./LocalTime";
 import { useIntro } from "./Providers";
 
@@ -18,6 +19,7 @@ const EASE = [0.76, 0, 0.24, 1] as const;
  */
 export function Loader() {
   const { ready, finishIntro } = useIntro();
+  const { t } = useI18n();
   const lenis = useLenis();
   const router = useRouter();
   // Returning to the home page from another page: the intro already ran in this
@@ -100,7 +102,7 @@ export function Loader() {
           key="loader"
           role="status"
           aria-live="polite"
-          aria-label="Loading"
+          aria-label={t.loader.aria}
           className="loader-grid fixed inset-0 z-[100] flex flex-col justify-between bg-paper text-ink"
           exit={fast ? { opacity: 0, transition: { duration: 0.3 } } : { y: "-100%", transition: { duration: 1.05, ease: EASE } }}
         >
@@ -108,11 +110,11 @@ export function Loader() {
             <div>
               <div>
                 {site.name}
-                <span className="text-accent">®</span> studio
+                <span className="text-accent">®</span> {t.loader.studio}
               </div>
-              <div className="text-mute">{site.tagline}</div>
+              <div className="text-mute">{t.site.tagline}</div>
             </div>
-            <LocalTime className="text-right" />
+            <LocalTime className="text-end" />
           </div>
 
           <div className="wrap flex items-end justify-center">
@@ -129,8 +131,10 @@ export function Loader() {
               <div ref={barRef} className="h-px w-full origin-left scale-x-0 bg-ink" />
             </div>
             <div className="flex justify-between font-mono text-[12px] uppercase tracking-[0.04em]">
-              <span>Loading / Web. Mobile. AI.</span>
-              <span className="text-mute">Est. {site.founded}</span>
+              <span>{t.loader.footer}</span>
+              <span className="text-mute">
+                {t.common.est} {site.founded}
+              </span>
             </div>
           </div>
         </motion.div>

@@ -1,0 +1,256 @@
+// English is the source dictionary: its shape is the `Dictionary` type every
+// other locale must match. `{name}` placeholders are filled with fmt().
+// Rich lines are split into { before, em, after } around the serif-italic words.
+
+export const en = {
+  common: {
+    letsTalk: "Let's talk",
+    back: "Back",
+    backAria: "Go back",
+    skipToContent: "Skip to content",
+    est: "Est.",
+  },
+  switcher: {
+    aria: "Language: {language}. Change language",
+    menu: "Choose a language",
+  },
+  site: {
+    tagline: "Digital product studio",
+    description:
+      "We design and build web platforms, mobile apps and AI products for companies that want to ship.",
+    city: "Worldwide",
+  },
+  nav: {
+    aria: "Primary",
+    services: "Services",
+    work: "Work",
+    process: "Process",
+    contact: "Contact",
+  },
+  loader: {
+    aria: "Loading",
+    studio: "studio",
+    footer: "Loading / Web. Mobile. AI.",
+  },
+  hero: {
+    srTitle: "Software and Intelligence: web, mobile and AI development studio",
+    line1: "Software",
+    amp: "&",
+    line2: "Intelligence",
+    cta: "Start a project",
+  },
+  showreel: {
+    aria: "Showreel",
+    videoAria: "Our process, from idea to shipped: discover, design, build, AI agents with MCP, RAG and evals, scale",
+    label: "About",
+    about: {
+      before:
+        "A small senior team of designers and engineers. We sit between product, design and code, so ideas reach users ",
+      em: "without getting lost",
+      after: " in handovers.",
+    },
+  },
+  services: {
+    label: "Services",
+    heading: {
+      before: "From first sketch to a ",
+      em: "shipped",
+      after: " product. We cover the web, the phone in your pocket and the AI that ties them together.",
+    },
+    items: {
+      web: {
+        title: "Web",
+        summary:
+          "Marketing sites, SaaS platforms and internal tools. Fast, accessible and built to be maintained.",
+        tags: ["Next.js", "React", "Headless CMS", "Design systems"],
+        client: [
+          { title: "Scope", body: "A workshop, an audit of what you have, and a written scope with the pages that matter." },
+          { title: "Design", body: "A sitemap, then a design system and key pages you can click through." },
+          { title: "Weekly releases", body: "A preview link every week. You review real pages, not slides." },
+          { title: "Handover", body: "You edit content yourself in the CMS. The code lives in your repository." },
+        ],
+        tech: [
+          { title: "Information architecture", body: "Routes and content types mapped before any layout, so the CMS schema follows the sitemap." },
+          { title: "Design tokens", body: "Colour, type and spacing as tokens shared by design and code. Components are built once." },
+          { title: "Next.js + headless CMS", body: "Server components fetch typed content. Pages are static by default and revalidate on publish." },
+          { title: "CI on every push", body: "Type checks, tests, accessibility and performance budgets run before a preview deploy." },
+          { title: "Quality", body: "Responsive from 320px, keyboard and screen-reader tested, contrast AA." },
+        ],
+      },
+      mobile: {
+        title: "Mobile",
+        summary:
+          "Native and cross-platform apps for iOS and Android, from first prototype to store release.",
+        tags: ["React Native", "Swift", "Kotlin", "App Store launch"],
+        client: [
+          { title: "Journeys", body: "We map the few journeys that matter most to your users, screen by screen." },
+          { title: "Prototype", body: "A clickable prototype on your own phone within the first weeks." },
+          { title: "Beta", body: "Builds sent to your testers through TestFlight and Play testing tracks." },
+          { title: "Launch", body: "We prepare the store listings and handle review on both stores." },
+        ],
+        tech: [
+          { title: "One codebase", body: "React Native for shared screens and logic. Swift and Kotlin modules where the platform needs them." },
+          { title: "Offline first", body: "Actions are queued on the device and synced when the network returns. Push notifications included." },
+          { title: "Device testing", body: "Automated runs across screen sizes and OS versions, plus hands-on testing on real devices." },
+          { title: "Release pipeline", body: "Signed builds from CI, staged rollouts and crash reporting from day one." },
+        ],
+      },
+      ai: {
+        title: "AI",
+        summary:
+          "Assistants, agents and automations wired into your product and data, with evaluation built in.",
+        tags: ["LLM apps", "RAG", "Agents", "Automation"],
+        client: [
+          { title: "Find the use case", body: "We look at your team's repetitive work and pick the task worth automating first." },
+          { title: "Prototype on your data", body: "A working assistant on a sample of your documents, so you judge real answers." },
+          { title: "Human in the loop", body: "Anything that sends, pays or deletes waits for a person to approve it." },
+          { title: "Production", body: "Rolled out to your team with monitoring, and improved from real usage." },
+        ],
+        tech: [
+          { title: "Data pipeline", body: "Documents are split into chunks, embedded and stored in a vector index that stays in sync." },
+          { title: "RAG with citations", body: "Answers are grounded in retrieved passages and cite the file and page they came from." },
+          { title: "Agents and tools", body: "A plan, call, observe loop with tools exposed over MCP: your CRM, calendar or email." },
+          { title: "Guardrails", body: "Personal data is redacted before it reaches a model. Risky actions need approval." },
+          { title: "Evals and tracing", body: "A test set runs on every prompt change. Traces track latency and cost per request." },
+        ],
+      },
+    },
+  },
+  work: {
+    label: "Selected work",
+    title1: "Selected",
+    title2: "work",
+    concepts: "Concepts",
+    concept: "Concept",
+    projects: {
+      halden: { title: "Banking platform for small businesses", tags: ["Web", "Design system"] },
+      orbit: { title: "Training app for trail runners", tags: ["Mobile", "iOS", "Android"] },
+      lumen: { title: "Research assistant for legal teams", tags: ["AI", "Web"] },
+      fieldnote: { title: "Ops dashboard for a logistics fleet", tags: ["Web", "Automation"] },
+    },
+  },
+  process: {
+    label: "Process",
+    title: { before: "How we ", em: "ship", after: "" },
+    youGet: "You get",
+    steps: [
+      {
+        title: "Discover",
+        deliverable: "A written scope",
+        body: "Workshops, audits and a clear scope. We agree on what success looks like before writing code.",
+      },
+      {
+        title: "Design",
+        deliverable: "A clickable prototype",
+        body: "Flows, prototypes and a design system, tested with real users early.",
+      },
+      {
+        title: "Build",
+        deliverable: "A release every week",
+        body: "Weekly releases you can click through. No black box, no big-bang handover.",
+      },
+      {
+        title: "Scale",
+        deliverable: "A support plan",
+        body: "Monitoring, iteration and support once you are live.",
+      },
+    ],
+    toolsAria: "Tools we use",
+    tools: "Tools we ship with",
+  },
+  contact: {
+    label: "Contact",
+    line1: "Have a project in mind?",
+    line2: "Let's build it.",
+    orWrite: "Or just write",
+    studio: "Studio",
+    follow: "Follow",
+    siteLinks: "Site",
+    privacy: "Privacy",
+    cookieSettings: "Cookie settings",
+    backToTop: "Back to top",
+    skylineAria: "Sort the blocks into what we build: {list}",
+    clickToSort: "Click to sort",
+  },
+  form: {
+    intro: "Fill in the blanks",
+    introHint: "takes 1 minute",
+    sheetLabel: "Project brief",
+    sheetNumber: "No. 04",
+    sent: "Sent ✓",
+    hi: "Hi, I'm",
+    from: "from",
+    end: ".",
+    nameLabel: "Name",
+    namePlaceholder: "your name",
+    companyLabel: "Company",
+    companyPlaceholder: "company",
+    weNeed: "We need",
+    needs: {
+      web: "a website",
+      platform: "a web platform",
+      mobile: "a mobile app",
+      ai: "an AI product",
+      design: "a design system",
+    },
+    budgetLegend: "with a budget of",
+    budgets: {
+      lt20: "< 20k",
+      "20to50": "20 – 50k",
+      "50to100": "50 – 100k",
+      gt100: "100k +",
+      unsure: "Not sure yet",
+    },
+    reachMe: "Reach me at",
+    emailLabel: "Email",
+    emailPlaceholder: "you@company.com",
+    missing: "Missing:",
+    errors: {
+      name: "Your name",
+      email: "A valid email",
+      needs: "Pick at least one",
+    },
+    detailsLabel: "Anything else? (optional)",
+    detailsPlaceholder: "Timeline, links, the problem you are solving…",
+    submit: "Send it",
+    sending: "Sending",
+    success: {
+      title: "Got it.",
+      body: "We read every message and reply within two working days.",
+    },
+  },
+  cookies: {
+    title: "Cookie settings",
+    body: "Necessary cookies keep the site working. The others help us understand how it is used. You can change this any time from the footer.",
+    necessary: "Necessary",
+    analytics: "Analytics",
+    marketing: "Marketing",
+    alwaysOn: "Always on",
+    short: "A few cookies to measure visits.",
+    choose: "Choose",
+    back: "Back",
+    save: "Save choices",
+    no: "No",
+    ok: "OK",
+  },
+  servicePage: {
+    label: "Services",
+    filmAria: "{title} film",
+    filmLabel: "How we work on {title}: {list}",
+    withYou: "With you",
+    withYouTitle: { before: "What you see, ", em: "step by step.", after: "" },
+    step: "Step",
+    underHood: "Under the hood",
+    underHoodTitle: { before: "How it is built, ", em: "in plain words.", after: "" },
+    nextService: "Next service",
+  },
+  notFound: {
+    label: "Page not found",
+    title: "This page didn't ship.",
+    body: "The link may be old or mistyped. Everything we do is on the home page.",
+    home: "Back home",
+    work: "Selected work",
+  },
+};
+
+export type Dictionary = typeof en;

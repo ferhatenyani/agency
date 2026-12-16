@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef } from "react";
+import { useI18n } from "@/i18n/I18nProvider";
 import { SectionLabel } from "../SectionLabel";
 import { Reveal } from "../Reveal";
 
@@ -12,6 +13,7 @@ import { Reveal } from "../Reveal";
  * Silent. Autoplays while on screen; reduced motion gets a still.
  */
 export function Showreel() {
+  const { t } = useI18n();
   const ref = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -35,7 +37,7 @@ export function Showreel() {
   const radius = useTransform(scrollYProgress, [0, 1], [28, 0]);
 
   return (
-    <section ref={ref} aria-label="Showreel" className="bg-night text-night-ink">
+    <section ref={ref} aria-label={t.showreel.aria} className="bg-night text-night-ink">
       <div className="overflow-hidden pt-[76px] pb-[var(--section-y)]">
         <motion.div
           style={{ scale, borderRadius: radius }}
@@ -49,7 +51,7 @@ export function Showreel() {
             loop
             playsInline
             preload="none"
-            aria-label="Our process, from idea to shipped: discover, design, build, AI agents with MCP, RAG and evals, scale"
+            aria-label={t.showreel.videoAria}
           >
             {/* MP4 only: a WebM that fails to decode blocks the fallback in Chrome */}
             <source src="/showreel-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
@@ -58,13 +60,12 @@ export function Showreel() {
         </motion.div>
 
         <div className="wrap mt-[clamp(48px,7vw,96px)] grid grid-cols-12 gap-x-6 gap-y-6">
-          <SectionLabel label="About" color="tomato" dark className="col-span-12 self-start md:col-span-3 md:pt-[0.55em]" />
+          <SectionLabel label={t.showreel.label} color="tomato" dark className="col-span-12 self-start md:col-span-3 md:pt-[0.55em]" />
           <Reveal delay={0.08} className="col-span-12 md:col-span-9 lg:col-span-8">
             <p className="text-[clamp(26px,3.3vw,52px)] leading-[1.1] font-light tracking-[-0.025em]">
-              A small senior team of designers and engineers. We sit between product, design and
-              code, so ideas reach users{" "}
-              <em className="font-serif tracking-normal text-accent">without getting lost</em> in
-              handovers.
+              {t.showreel.about.before}
+              <em className="font-serif tracking-normal text-accent">{t.showreel.about.em}</em>
+              {t.showreel.about.after}
             </p>
           </Reveal>
         </div>

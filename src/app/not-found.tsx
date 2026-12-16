@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NotFoundCopy } from "@/components/NotFoundCopy";
 import { PixelField } from "@/components/PixelField";
 import { site } from "@/content/site";
 
@@ -23,29 +24,7 @@ export default function NotFound() {
         >
           4<em className="font-serif tracking-[-0.03em] text-tomato">0</em>4
         </p>
-        <div className="col-span-12 max-w-[440px] lg:col-span-5 lg:justify-self-end">
-          <p className="meta text-mute">Page not found</p>
-          <h1 className="mt-4 text-[clamp(32px,3.4vw,48px)] leading-none font-light tracking-[-0.03em]">
-            This page didn&apos;t ship.
-          </h1>
-          <p className="mt-4 text-[16px] leading-[1.5] text-ink/75">
-            The link may be old or mistyped. Everything we do is on the home page.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            <Link
-              href="/"
-              className="meta inline-flex min-h-12 items-center rounded-full bg-ink px-5 text-paper transition-colors hover:bg-tomato"
-            >
-              ← Back home
-            </Link>
-            <Link
-              href="/#work"
-              className="meta inline-flex min-h-12 items-center rounded-full border border-ink/25 px-5 transition-colors hover:border-ink"
-            >
-              Selected work
-            </Link>
-          </div>
-        </div>
+        <NotFoundCopy />
       </div>
     </main>
   );

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
+import { useI18n } from "@/i18n/I18nProvider";
 
 function format(date: Date) {
   const time = new Intl.DateTimeFormat("en-GB", {
@@ -21,6 +22,7 @@ function format(date: Date) {
  * so the prerendered HTML shows a stable placeholder.
  */
 export function LocalTime({ className }: { className?: string }) {
+  const { t } = useI18n();
   const [label, setLabel] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function LocalTime({ className }: { className?: string }) {
 
   return (
     <span className={className}>
-      {site.city}, <span className="tabular-nums">{label ?? "--:--"}</span>
+      {t.site.city}, <span className="tabular-nums">{label ?? "--:--"}</span>
     </span>
   );
 }

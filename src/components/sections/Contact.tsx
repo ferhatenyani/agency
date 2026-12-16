@@ -3,8 +3,8 @@
 import { useLenis } from "lenis/react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef, useState } from "react";
-import { contactForm } from "@/content/contact";
 import { colors, pixelField, site, type ColorKey } from "@/content/site";
+import { useI18n } from "@/i18n/I18nProvider";
 import { openCookieSettings } from "../CookieConsent";
 import { PixelField } from "../PixelField";
 import { PixelSkyline } from "../PixelSkyline";
@@ -20,6 +20,7 @@ const NIGHT_BANDS = pixelField.bands.slice(1);
 
 export function Contact() {
   const lenis = useLenis();
+  const { t } = useI18n();
   const [tint, setTint] = useState<ColorKey | null>(null);
   const ref = useRef<HTMLElement>(null);
   const still = useReducedMotion();
@@ -35,16 +36,16 @@ export function Contact() {
     >
       <section id="contact" className="section pb-[clamp(40px,5vw,72px)]">
         <div className="wrap">
-          <SectionLabel index="04" label="Contact" color="lime" dark className="mb-[clamp(40px,6vw,80px)] max-w-[420px]" />
+          <SectionLabel index="04" label={t.contact.label} color="lime" dark className="mb-[clamp(40px,6vw,80px)] max-w-[420px]" />
 
           <RevealLines
             as="h2"
             stagger={0.1}
             className="text-[clamp(44px,7vw,120px)] leading-[0.9] font-light tracking-[-0.05em]"
             lines={[
-              "Have a project in mind?",
+              t.contact.line1,
               <em key="cta" className="font-serif tracking-[-0.02em] text-lime">
-                Let&apos;s build it.
+                {t.contact.line2}
               </em>,
             ]}
           />
@@ -52,15 +53,15 @@ export function Contact() {
           <div className="mt-[clamp(40px,5vw,72px)] grid grid-cols-12 gap-x-6 gap-y-10">
             <div className="col-span-12 lg:col-span-9">
               <p className="mb-4 flex items-center gap-3 text-[clamp(18px,1.6vw,22px)] text-lime">
-                <span className="font-medium">{contactForm.intro}</span>
+                <span className="font-medium">{t.form.intro}</span>
                 <span aria-hidden className="inline-block motion-safe:animate-bounce">↓</span>
-                <span className="meta text-night-mute">{contactForm.introHint}</span>
+                <span className="meta text-night-mute">{t.form.introHint}</span>
               </p>
               <ContactForm onTint={setTint} />
             </div>
 
             <Reveal className="col-span-12 lg:col-span-3 lg:pt-[3.25rem]">
-              <p className="meta text-night-mute">Or just write</p>
+              <p className="meta text-night-mute">{t.contact.orWrite}</p>
               <a
                 href={`mailto:${site.email}`}
                 className="group mt-2 inline-block text-[clamp(20px,1.8vw,26px)] leading-tight font-light tracking-[-0.02em]"
@@ -81,15 +82,15 @@ export function Contact() {
           {/* Footer index: four short columns, every link a 44px target */}
           <div className="grid grid-cols-2 gap-x-6 gap-y-6 border-t border-night-line pt-5 md:grid-cols-4">
             <div>
-              <p className="meta text-night-mute">Studio</p>
+              <p className="meta text-night-mute">{t.contact.studio}</p>
               <p className="mt-2 text-[16px] leading-[1.5]">
-                {site.city}
+                {t.site.city}
                 <br />
-                Est. {site.founded}
+                {t.common.est} {site.founded}
               </p>
             </div>
             <div>
-              <p className="meta text-night-mute">Follow</p>
+              <p className="meta text-night-mute">{t.contact.follow}</p>
               <ul className="mt-1 flex flex-wrap gap-x-5">
                 {site.socials.map((s) => (
                   <li key={s.label}>
@@ -101,21 +102,21 @@ export function Contact() {
               </ul>
             </div>
             <div>
-              <p className="meta text-night-mute">Site</p>
+              <p className="meta text-night-mute">{t.contact.siteLinks}</p>
               <ul className="mt-1 flex flex-wrap gap-x-5">
                 <li>
                   <a href="#" className={FOOT_LINK}>
-                    Privacy
+                    {t.contact.privacy}
                   </a>
                 </li>
                 <li>
                   <button type="button" onClick={openCookieSettings} className={FOOT_LINK}>
-                    Cookie settings
+                    {t.contact.cookieSettings}
                   </button>
                 </li>
               </ul>
             </div>
-            <div className="md:text-right">
+            <div className="md:text-end">
               <p className="meta text-night-mute">© {site.legalName}</p>
               <a
                 href="#top"
@@ -126,7 +127,7 @@ export function Contact() {
                 }}
                 className={`${FOOT_LINK} mt-1`}
               >
-                Back to top <span aria-hidden>↑</span>
+                {t.contact.backToTop} <span aria-hidden>↑</span>
               </a>
             </div>
           </div>

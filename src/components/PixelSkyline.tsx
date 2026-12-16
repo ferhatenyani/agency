@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { colors, services } from "@/content/site";
+import { fmt, useI18n } from "@/i18n/I18nProvider";
 
 /**
  * Footer skyline: building blocks keep dropping in and stacking into a
@@ -32,6 +33,7 @@ export function PixelSkyline({
   palette: readonly string[];
   className?: string;
 }) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sortRef = useRef<() => void>(() => {});
 
@@ -150,7 +152,8 @@ export function PixelSkyline({
 
     /** targets: the service names rendered as pixel type, sized to fit */
     function wordTargets() {
-      const label = services.map((s) => s.title.toUpperCase());
+      // Pixel lettering: the same short names in every language
+      const label = services.map((s) => s.slug.toUpperCase());
       const sep = "  ";
       const text = label.join(sep);
       const off = document.createElement("canvas");
@@ -293,12 +296,12 @@ export function PixelSkyline({
     <button
       type="button"
       onClick={() => sortRef.current()}
-      aria-label={`Sort the blocks into what we build: ${services.map((s) => s.title).join(", ")}`}
+      aria-label={fmt(t.contact.skylineAria, { list: services.map((s) => t.services.items[s.slug].title).join(", ") })}
       className={`group relative block w-full cursor-pointer ${className ?? ""}`}
     >
       <canvas ref={canvasRef} aria-hidden className="block h-full w-full" />
-      <span className="meta pointer-events-none absolute top-0 right-[var(--gutter)] text-night-mute opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-        Click to sort
+      <span className="meta pointer-events-none absolute top-0 end-[var(--gutter)] text-night-mute opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+        {t.contact.clickToSort}
       </span>
     </button>
   );

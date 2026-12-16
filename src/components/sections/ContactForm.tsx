@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { contactForm } from "@/content/contact";
+import { contactForm, type BudgetId, type NeedId } from "@/content/contact";
 import { colors, type ColorKey } from "@/content/site";
+import { useI18n } from "@/i18n/I18nProvider";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -11,8 +12,8 @@ export type ContactPayload = {
   name: string;
   company: string;
   email: string;
-  needs: string[];
-  budget: string | null;
+  needs: NeedId[];
+  budget: BudgetId | null;
   details: string;
 };
 
@@ -30,6 +31,7 @@ const onDark = (c: ColorKey) => c === "ink";
 
 /** "Mad-lib" sentence form: the form reads like a message you'd write anyway. */
 export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void }) {
+  const { t } = useI18n();
   const [data, setData] = useState<ContactPayload>({
     name: "",
     company: "",
@@ -38,7 +40,8 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
     budget: null,
     details: "",
   });
-  const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "needs", string>>>({});
+  // Which checks failed; the messages are looked up at render so they follow the language.
+  const [errors, setErrors] = useState<Partial<Record<"name" | "email" | "needs", true>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
 
   const lastNeed = contactForm.needs.find((n) => n.id === data.needs[data.needs.length - 1]);
@@ -47,7 +50,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
   const set = <K extends keyof ContactPayload>(k: K, v: ContactPayload[K]) =>
     setData((d) => ({ ...d, [k]: v }));
 
-  const toggleNeed = (id: string) => {
+  const toggleNeed = (id: NeedId) => {
     const needs = data.needs.includes(id) ? data.needs.filter((n) => n !== id) : [...data.needs, id];
     set("needs", needs);
     const last = contactForm.needs.find((n) => n.id === needs[needs.length - 1]);
@@ -58,9 +61,9 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const next: typeof errors = {};
-    if (!data.name.trim()) next.name = "Your name";
-    if (!/^\S+@\S+\.\S+$/.test(data.email)) next.email = "A valid email";
-    if (!data.needs.length) next.needs = "Pick at least one";
+    if (!data.name.trim()) next.name = true;
+    if (!/^\S+@\S+\.\S+$/.test(data.email)) next.email = true;
+    if (!data.needs.length) next.needs = true;
     setErrors(next);
     if (Object.keys(next).length) return;
     setStatus("sending");
@@ -89,10 +92,10 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
       <div className="flex items-center justify-between gap-4 border-b border-line px-[clamp(20px,3vw,44px)] py-3 font-mono text-[12px] tracking-[0.06em] uppercase">
         <span className="flex items-center gap-2.5">
           <span aria-hidden className="h-2.5 w-2.5 transition-colors duration-500" style={{ background: colors[tint] }} />
-          {contactForm.sheetLabel} <span className="text-mute">· {contactForm.sheetNumber}</span>
+          {t.form.sheetLabel} <span className="text-mute">· {t.form.sheetNumber}</span>
         </span>
         {status === "sent" ? (
-          <span>Sent ✓</span>
+          <span>{t.form.sent}</span>
         ) : (
           <span className="flex items-center gap-3">
             <span aria-hidden className="hidden gap-1 sm:flex">
@@ -120,10 +123,10 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
           >
             <p className="text-[clamp(56px,9vw,150px)] leading-[0.9] font-light tracking-[-0.05em]">
               <span className="bg-[linear-gradient(transparent_58%,var(--tint)_58%,var(--tint)_92%,transparent_92%)] px-[0.05em]">
-                {contactForm.success.title}
+                {t.form.success.title}
               </span>
             </p>
-            <p className="mt-6 max-w-[38ch] text-[18px] text-ink/75">{contactForm.success.body}</p>
+            <p className="mt-6 max-w-[38ch] text-[18px] text-ink/75">{t.form.success.body}</p>
           </motion.div>
         ) : (
           <motion.form
@@ -134,13 +137,13 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
             className="text-[clamp(24px,2.7vw,42px)] leading-[1.5] font-light tracking-[-0.025em]"
           >
             <p>
-              Hi, I&apos;m
-              <label className="sr-only" htmlFor="cf-name">Name</label>
+              {t.form.hi}
+              <label className="sr-only" htmlFor="cf-name">{t.form.nameLabel}</label>
               <span className="relative inline-block max-w-full">
                 <input
                   id="cf-name"
                   className={`${field} peer`}
-                  placeholder="your name"
+                  placeholder={t.form.namePlaceholder}
                   autoComplete="name"
                   value={data.name}
                   onChange={(e) => set("name", e.target.value)}
@@ -150,25 +153,25 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
                 {!data.name && (
                   <span
                     aria-hidden
-                    className="caret-blink pointer-events-none absolute top-[0.28em] bottom-[0.3em] left-[0.38em] w-[2px] bg-ink peer-focus:hidden"
+                    className="caret-blink pointer-events-none absolute top-[0.28em] bottom-[0.3em] start-[0.38em] w-[2px] bg-ink peer-focus:hidden"
                   />
                 )}
               </span>
-              from
-              <label className="sr-only" htmlFor="cf-company">Company</label>
+              {t.form.from}
+              <label className="sr-only" htmlFor="cf-company">{t.form.companyLabel}</label>
               <input
                 id="cf-company"
                 className={field}
-                placeholder="company"
+                placeholder={t.form.companyPlaceholder}
                 autoComplete="organization"
                 value={data.company}
                 onChange={(e) => set("company", e.target.value)}
               />
-              .
+              {t.form.end}
             </p>
 
             <fieldset className="mt-3">
-              <legend className="mb-1 sm:float-left sm:mr-3 sm:mb-0">We need</legend>
+              <legend className="mb-1 sm:float-start sm:me-3 sm:mb-0">{t.form.weNeed}</legend>
               <div className="flex flex-wrap gap-2 pt-[0.3em] sm:gap-2.5">
                 {contactForm.needs.map((n) => {
                   const on = data.needs.includes(n.id);
@@ -178,7 +181,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggleNeed(n.id)}
-                      className="group/chip relative min-h-12 overflow-hidden rounded-full border-2 pr-[0.75em] pl-[0.35em] text-[clamp(16px,1.5vw,22px)] leading-none transition-[border-color,color,scale] duration-300 active:scale-95"
+                      className="group/chip relative min-h-12 overflow-hidden rounded-full border-2 pe-[0.75em] ps-[0.35em] text-[clamp(16px,1.5vw,22px)] leading-none transition-[border-color,color,scale] duration-300 active:scale-95"
                       style={{
                         borderColor: on ? colors[n.color] : "rgb(14 14 13 / 0.18)",
                         color: on && onDark(n.color) ? "var(--paper)" : "var(--ink)",
@@ -198,17 +201,17 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
                         >
                           +
                         </span>
-                        {n.label}
+                        {t.form.needs[n.id]}
                       </span>
                     </button>
                   );
                 })}
               </div>
-              {errors.needs && <p className="meta mt-2 text-[#c8321a]">{errors.needs}</p>}
+              {errors.needs && <p className="meta mt-2 text-[#c8321a]">{t.form.errors.needs}</p>}
             </fieldset>
 
             <fieldset className="mt-5">
-              <legend className="mb-1 sm:float-left sm:mr-3 sm:mb-0">with a budget of</legend>
+              <legend className="mb-1 sm:float-start sm:me-3 sm:mb-0">{t.form.budgetLegend}</legend>
               <div className="flex flex-wrap gap-2 pt-[0.4em]">
                 {contactForm.budgets.map((b) => {
                   const on = data.budget === b;
@@ -222,7 +225,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
                         on ? "border-ink bg-ink text-paper" : "border-ink/20 text-ink/80 hover:border-ink/50"
                       }`}
                     >
-                      {b}
+                      {t.form.budgets[b]}
                     </button>
                   );
                 })}
@@ -230,32 +233,35 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
             </fieldset>
 
             <p className="mt-5">
-              Reach me at
-              <label className="sr-only" htmlFor="cf-email">Email</label>
+              {t.form.reachMe}
+              <label className="sr-only" htmlFor="cf-email">{t.form.emailLabel}</label>
               <input
                 id="cf-email"
                 type="email"
                 inputMode="email"
                 autoComplete="email"
                 className={`${field} min-w-[9ch]`}
-                placeholder="you@company.com"
+                placeholder={t.form.emailPlaceholder}
                 value={data.email}
                 onChange={(e) => set("email", e.target.value)}
                 aria-invalid={!!errors.email}
               />
-              .
+              {t.form.end}
             </p>
             {(errors.name || errors.email) && (
-              <p className="meta mt-1 text-[#c8321a]">Missing: {[errors.name, errors.email].filter(Boolean).join(", ")}</p>
+              <p className="meta mt-1 text-[#c8321a]">
+                {t.form.missing}{" "}
+                {[errors.name && t.form.errors.name, errors.email && t.form.errors.email].filter(Boolean).join(", ")}
+              </p>
             )}
 
             <label className="mt-4 block">
-              <span className="meta text-mute">Anything else? (optional)</span>
+              <span className="meta text-mute">{t.form.detailsLabel}</span>
               <textarea
                 rows={2}
                 value={data.details}
                 onChange={(e) => set("details", e.target.value)}
-                placeholder="Timeline, links, the problem you are solving…"
+                placeholder={t.form.detailsPlaceholder}
                 className="mt-2 block min-h-20 w-full resize-none rounded-[8px] [field-sizing:content] border border-ink/15 bg-white/60 px-4 py-3 text-[16px] leading-[1.5] tracking-normal text-ink outline-none transition-colors placeholder:text-ink/45 hover:border-ink/35 focus:border-ink"
               />
             </label>
@@ -263,7 +269,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
             <button
               type="submit"
               disabled={status === "sending"}
-              className="group/send relative mt-5 flex w-full items-center justify-between overflow-hidden rounded-full py-2 pr-2 pl-[0.8em] text-left text-[clamp(26px,2.8vw,44px)] leading-none font-light tracking-[-0.04em] text-ink transition-transform duration-300 active:scale-[0.98] sm:w-auto sm:min-w-[min(560px,100%)]"
+              className="group/send relative mt-5 flex w-full items-center justify-between overflow-hidden rounded-full py-2 pe-2 ps-[0.8em] text-start text-[clamp(26px,2.8vw,44px)] leading-none font-light tracking-[-0.04em] text-ink transition-transform duration-300 active:scale-[0.98] sm:w-auto sm:min-w-[min(560px,100%)]"
               style={{ background: colors[tint] }}
             >
               <span
@@ -271,7 +277,7 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
                 className="absolute inset-0 origin-left scale-x-0 bg-ink transition-transform duration-500 ease-[var(--ease-out)] group-hover/send:scale-x-100"
               />
               <span className="relative py-[0.2em] transition-colors duration-300 group-hover/send:text-paper">
-                {status === "sending" ? `${contactForm.sending}…` : contactForm.submit}
+                {status === "sending" ? `${t.form.sending}…` : t.form.submit}
               </span>
               <span className="relative flex aspect-square h-[1.4em] items-center justify-center rounded-full bg-ink text-paper transition-colors duration-300 group-hover/send:bg-[var(--tint)] group-hover/send:text-ink">
                 <svg
