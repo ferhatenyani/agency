@@ -69,7 +69,7 @@ export function Loader() {
       setVisible(false);
     };
 
-    if (seen || reduce) {
+    if (reduce) {
       const t = window.setTimeout(() => {
         setFast(true);
         done();
@@ -78,7 +78,8 @@ export function Loader() {
     }
 
     const controls = animate(0, 100, {
-      duration: 1.9,
+      // Repeat loads (reload, assets cached) run the same counter, just quicker.
+      duration: seen ? 1.1 : 1.9,
       ease: [0.65, 0, 0.35, 1],
       onUpdate: (v) => {
         const n = Math.round(v);
@@ -86,7 +87,7 @@ export function Loader() {
         if (barRef.current) barRef.current.style.transform = `scaleX(${v / 100})`;
       },
       onComplete: () => {
-        window.setTimeout(done, 220);
+        window.setTimeout(done, seen ? 120 : 220);
       },
     });
     return () => controls.stop();
