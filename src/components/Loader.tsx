@@ -2,8 +2,9 @@
 
 import { AnimatePresence, animate, motion } from "motion/react";
 import { useLenis } from "lenis/react";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { site } from "@/content/site";
+import { services, site } from "@/content/site";
 import { LocalTime } from "./LocalTime";
 import { useIntro } from "./Providers";
 
@@ -18,6 +19,7 @@ const EASE = [0.76, 0, 0.24, 1] as const;
 export function Loader() {
   const { finishIntro } = useIntro();
   const lenis = useLenis();
+  const router = useRouter();
   const [visible, setVisible] = useState(true);
   const [fast, setFast] = useState(false);
   const counterRef = useRef<HTMLSpanElement>(null);
@@ -38,6 +40,22 @@ export function Loader() {
       lenis.scrollTo(target, { immediate: true });
     }
   }, [lenis, visible]);
+
+  // Warm everything the services need while the counter runs: route code and
+  // payload, the film stills, and the hover loops (small, mouse only).
+  useEffect(() => {
+    const warm = () => {
+      const phone = window.matchMedia("(max-width: 767px)").matches;
+      const mouse = window.matchMedia("(pointer: fine)").matches;
+      for (const s of services) {
+        router.prefetch(`/services/${s.slug}`, { kind: "full" });
+        new Image().src = `/services/${s.slug}${phone ? "-mobile" : ""}.jpg`;
+        if (mouse) void fetch(`/services/${s.slug}-hover.mp4`, { priority: "low" }).catch(() => {});
+      }
+    };
+    const id = window.setTimeout(warm, 300); // let the first paint go first
+    return () => window.clearTimeout(id);
+  }, [router]);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

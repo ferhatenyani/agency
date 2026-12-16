@@ -120,6 +120,7 @@ function ServiceRow({
     <li className="relative overflow-hidden border-t border-line" onPointerEnter={onEnter}>
       <Link
         href={`/services/${s.slug}`}
+        prefetch
         className="relative grid grid-cols-12 items-start gap-x-6 gap-y-4 py-[clamp(24px,3.2vw,48px)]"
       >
         <span className="col-span-2 flex items-center gap-2 pt-[0.55em] font-serif text-[22px] italic md:col-span-1">
