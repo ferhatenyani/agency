@@ -2,13 +2,14 @@ import type { Dictionary } from "./dictionaries";
 
 /**
  * Line-mask roll for language switches, the same gesture as the headline
- * reveals: every visible block of text whose wording changes slides up out of
- * its own box, the language is swapped, and the new words slide up into place.
+ * reveals: every visible line of text whose wording changes slides up out of
+ * its own slot, the language is swapped, and the new words slide up into place.
  *
- * No wrapper markup: each block is its own mask. A `clip-path` moves in step
- * with the `transform`, so the visible window stays pinned to the block's
- * original box while the text travels through it. Only text on screen moves;
- * everything else simply swaps.
+ * No wrapper markup (React owns the DOM). Each block's rendered lines are
+ * measured and turned into a `clip-path: path()` with one band per line. The
+ * block travels up by one line pitch, and each band's edge moves in step with
+ * it, so every line is masked by its own slot, not by the whole block (which
+ * would read as text scrolling up through a paragraph-sized window).
  *
  * Elements (and their subtrees) with `data-roll-skip` are left alone.
  */
@@ -18,21 +19,91 @@ const IN = { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
 const STAGGER = 14; // ms between blocks, top to bottom
 const MAX_STAGGER = 180; // the whole cascade stays short on dense screens
 
-// Travel: one block height plus room for descenders. The mask window is the
-// block's box widened a little (-0.25em above, -0.3em below, wide sideways)
-// so ascenders, descenders and italic overhangs are not cut at rest.
-const TRAVEL = "(100% + 0.85em)";
-const SIDE = "-50vw";
-const REST = `inset(-0.25em ${SIDE} -0.3em ${SIDE})`;
+// Room kept around the first/last line so ascenders and descenders are not cut.
+const PAD_TOP = 0.25; // em
+const PAD_BOTTOM = 0.3; // em
 
-const OUT_FRAMES: Keyframe[] = [
-  { transform: "translateY(0)", clipPath: REST },
-  { transform: `translateY(calc(-1 * ${TRAVEL}))`, clipPath: `inset(calc(${TRAVEL} - 0.25em) ${SIDE} -0.3em ${SIDE})` },
-];
-const IN_FRAMES: Keyframe[] = [
-  { transform: `translateY(calc(${TRAVEL}))`, clipPath: `inset(-0.25em ${SIDE} calc(${TRAVEL} - 0.3em) ${SIDE})` },
-  { transform: "translateY(0)", clipPath: REST },
-];
+type Band = { top: number; bottom: number };
+
+/**
+ * Per-line bands of `el`, in its own (untransformed) px, contiguous from the
+ * top of the first line to the bottom of the last.
+ */
+function lineBands(el: HTMLElement): Band[] | null {
+  const box = el.getBoundingClientRect();
+  // Ancestors may be scaled: convert screen px back to the element's own px.
+  const scale = el.offsetHeight ? box.height / el.offsetHeight : 1;
+  if (!scale) return null;
+
+  const rects: Band[] = [];
+  const range = document.createRange();
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!n.nodeValue?.trim()) continue;
+    range.selectNodeContents(n);
+    for (const r of range.getClientRects()) {
+      if (r.width && r.height) rects.push({ top: (r.top - box.top) / scale, bottom: (r.bottom - box.top) / scale });
+    }
+  }
+  if (!rects.length) return null;
+
+  // Group text fragments into rendered lines.
+  rects.sort((a, b) => a.top - b.top);
+  const lines: Band[] = [];
+  for (const r of rects) {
+    const last = lines[lines.length - 1];
+    if (last && (r.top + r.bottom) / 2 < last.bottom) {
+      last.top = Math.min(last.top, r.top);
+      last.bottom = Math.max(last.bottom, r.bottom);
+    } else {
+      lines.push({ ...r });
+    }
+  }
+
+  // Slot boundaries sit halfway between lines; outer edges get descender room.
+  const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+  const edges = [Math.min(0, lines[0].top) - PAD_TOP * fs];
+  for (let i = 1; i < lines.length; i++) edges.push((lines[i - 1].bottom + lines[i].top) / 2);
+  edges.push(Math.max(el.offsetHeight, lines[lines.length - 1].bottom) + PAD_BOTTOM * fs);
+
+  return lines.map((_, i) => ({ top: edges[i], bottom: edges[i + 1] }));
+}
+
+/**
+ * Keyframes for one block. Travel `T` is the smallest slot height, so it never
+ * exceeds any slot. Band k in the element's own coordinates (text moves, so
+ * the window is expressed relative to it):
+ *   out: [top, bottom] → [bottom, bottom]   while the text rises by T
+ *   in:  [top, top]    → [top, bottom]      while the text rises from +T to 0
+ * On screen each window stays inside its slot and shows only its own line.
+ */
+function framesFor(el: HTMLElement): { out: Keyframe[]; in: Keyframe[] } | null {
+  const bands = lineBands(el);
+  if (!bands) return null;
+  const T = Math.min(...bands.map((b) => b.bottom - b.top));
+  const x0 = -window.innerWidth;
+  const x1 = el.offsetWidth + window.innerWidth;
+  const n = (v: number) => Math.round(v * 100) / 100;
+  const clip = (span: (b: Band) => [number, number]) =>
+    `path("${bands
+      .map((b) => {
+        const [a, z] = span(b);
+        return `M${n(x0)} ${n(a)}H${n(x1)}V${n(z)}H${n(x0)}Z`;
+      })
+      .join("")}")`;
+
+  const rest = clip((b) => [b.top, b.bottom]);
+  return {
+    out: [
+      { transform: "translateY(0)", clipPath: rest },
+      { transform: `translateY(${n(-T)}px)`, clipPath: clip((b) => [b.bottom, b.bottom]) },
+    ],
+    in: [
+      { transform: `translateY(${n(T)}px)`, clipPath: clip((b) => [b.top, b.top]) },
+      { transform: "translateY(0)", clipPath: rest },
+    ],
+  };
+}
 
 /** Strings (or the fixed parts of `{template}` strings) that differ between two dictionaries. */
 function changedStrings(from: unknown, to: unknown, out = new Set<string>()): Set<string> {
@@ -108,18 +179,27 @@ export async function rollLocale(from: Dictionary, to: Dictionary, commit: () =>
   }
   running = true;
   try {
-    const leaving = collect(changedStrings(from, to));
-    const outs = leaving.map((el, i) =>
-      el.animate(OUT_FRAMES, { ...OUT, delay: delayFor(i, leaving.length), fill: "forwards" }),
+    // Measure everything first, then start: no layout reads between animate() calls.
+    const leaving = collect(changedStrings(from, to))
+      .map((el) => ({ el, frames: framesFor(el) }))
+      .filter((x) => x.frames);
+    const outs = leaving.map(({ el, frames }, i) =>
+      el.animate(frames!.out, { ...OUT, delay: delayFor(i, leaving.length), fill: "forwards" }),
     );
     await Promise.all(outs.map((a) => a.finished.catch(() => {})));
 
     commit();
 
-    const arriving = collect(changedStrings(to, from));
+    // Measured while the old roll still holds its transform; bands are taken
+    // relative to the element's own box, so a pure translate does not matter.
+    const arriving = collect(changedStrings(to, from))
+      .map((el) => ({ el, frames: framesFor(el) }))
+      .filter((x) => x.frames);
     // Start the new text below its mask before releasing the old position,
     // so nothing flashes back in place for a frame.
-    arriving.forEach((el, i) => el.animate(IN_FRAMES, { ...IN, delay: delayFor(i, arriving.length), fill: "backwards" }));
+    arriving.forEach(({ el, frames }, i) =>
+      el.animate(frames!.in, { ...IN, delay: delayFor(i, arriving.length), fill: "backwards" }),
+    );
     outs.forEach((a) => a.cancel());
   } finally {
     running = false;
