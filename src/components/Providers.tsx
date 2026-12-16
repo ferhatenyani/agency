@@ -3,7 +3,7 @@
 import { MotionConfig } from "motion/react";
 import { ReactLenis, useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 type IntroState = {
   /** true once the loader has finished and the page may play its entrance */
@@ -33,23 +33,74 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 }
 
+const STORE = "scroll-positions";
+
+function readStore(): Record<string, number> {
+  try {
+    return JSON.parse(sessionStorage.getItem(STORE) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
 /**
- * Lenis keeps its own scroll position, so a client navigation would land where
- * the last page was. Every new page starts at the top, or at its #hash.
+ * Lenis keeps its own scroll position, so we manage it ourselves:
+ * - a new page (link click) starts at the top, or at its #hash;
+ * - back/forward restores the exact position that entry was left at, so
+ *   returning from a service page lands on the section you came from.
+ * Positions are remembered per path in sessionStorage.
  */
 function ScrollReset() {
   const pathname = usePathname();
   const lenis = useLenis();
+  const isPop = useRef(false);
+
+  useEffect(() => {
+    history.scrollRestoration = "manual";
+    const onPop = () => {
+      isPop.current = true;
+    };
+    let t: number | undefined;
+    const onScroll = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        // location changes before React renders the new page; skip the
+        // clamped scroll events that happen in between.
+        const store = readStore();
+        store[window.location.pathname] = window.scrollY;
+        sessionStorage.setItem(STORE, JSON.stringify(store));
+      }, 80);
+    };
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(t);
+    };
+  }, []);
 
   useEffect(() => {
     if (!lenis) return;
+    const saved = isPop.current ? readStore()[window.location.pathname] : undefined;
+    isPop.current = false;
     const hash = window.location.hash;
-    const id = requestAnimationFrame(() => {
-      const target = hash ? document.querySelector(hash) : null;
+    let frame = 0;
+    let tries = 0;
+
+    const apply = () => {
       lenis.resize(); // the new page has a new height
+      if (saved !== undefined) {
+        lenis.scrollTo(saved, { immediate: true, force: true });
+        // the page may still be growing (images, streamed content): retry briefly
+        if (Math.abs(window.scrollY - saved) > 2 && tries++ < 30) frame = requestAnimationFrame(apply);
+        return;
+      }
+      const target = hash ? document.querySelector(hash) : null;
       lenis.scrollTo(target instanceof HTMLElement ? target : 0, { immediate: true, force: true });
-    });
-    return () => cancelAnimationFrame(id);
+    };
+    frame = requestAnimationFrame(apply);
+    return () => cancelAnimationFrame(frame);
   }, [pathname, lenis]);
 
   return null;
