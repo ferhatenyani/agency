@@ -100,7 +100,7 @@ function HoverFilm({ active, x, y }: { active: string | null; x: MotionValue<num
           muted
           loop
           playsInline
-          preload="none"
+          preload="auto"
         />
       ))}
     </motion.div>

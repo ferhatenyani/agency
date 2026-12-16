@@ -42,15 +42,13 @@ export function Loader() {
   }, [lenis, visible]);
 
   // Warm everything the services need while the counter runs: route code and
-  // payload, the film stills, and the hover loops (small, mouse only).
+  // payload and the film stills (the hover loops buffer themselves, see Services).
   useEffect(() => {
     const warm = () => {
       const phone = window.matchMedia("(max-width: 767px)").matches;
-      const mouse = window.matchMedia("(pointer: fine)").matches;
       for (const s of services) {
         router.prefetch(`/services/${s.slug}`, { kind: "full" });
         new Image().src = `/services/${s.slug}${phone ? "-mobile" : ""}.jpg`;
-        if (mouse) void fetch(`/services/${s.slug}-hover.mp4`, { priority: "low" }).catch(() => {});
       }
     };
     const id = window.setTimeout(warm, 300); // let the first paint go first
