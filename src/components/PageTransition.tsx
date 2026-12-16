@@ -17,8 +17,8 @@ import { readScrollStore } from "./scrollStore";
  * Entrance reveals on the new page are held (`useCovered`) until the slide
  * starts, so they play as the page rises.
  *
- * Browsers without the API get a sliding paper sheet instead (see navigate);
- * reduced motion gets a plain navigation.
+ * Touch screens and browsers without the API get a sliding paper sheet instead
+ * (see navigate); reduced motion gets a plain navigation.
  */
 
 const TIMEOUT = 2500; // ms, give up waiting for the route and animate anyway
@@ -122,7 +122,12 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       // No View Transitions (iOS Safari before 18, older Firefox, in-app
       // browsers): a paper sheet slides over the page (up going forward, down
       // going back), the route changes under it, then it lifts off the new page.
-      if (!document.startViewTransition) {
+      // Touch screens use it too: their browser toolbars show and hide while the
+      // page scrolls, and a View Transition is aborted by Chrome ("Viewport size
+      // changed") when that happens between its two snapshots.
+      const touch = window.matchMedia("(pointer: coarse)").matches;
+      if (!document.startViewTransition || touch) {
+        dbg(`sheet transition (VT api: ${!!document.startViewTransition}, touch: ${touch})`);
         const el = sheet.current;
         try {
           if (!el) return change();
