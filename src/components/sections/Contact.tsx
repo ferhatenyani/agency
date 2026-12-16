@@ -18,6 +18,30 @@ const FOOT_LINK =
 // navy disappears on the night background, so the band skips it
 const NIGHT_BANDS = pixelField.bands.slice(1);
 
+/**
+ * Opens a Gmail draft addressed to us: the Gmail app on phones, Gmail on the web
+ * elsewhere. If the app is not installed, phones fall back to Gmail on the web
+ * (Android via the intent's fallback URL, iOS when the page was never left).
+ * The link keeps its mailto: href for copy / open-in-new-tab.
+ */
+function openGmail(to: string) {
+  const ua = navigator.userAgent;
+  const web = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}`;
+  if (/android/i.test(ua)) {
+    window.location.href = `intent://co?to=${encodeURIComponent(to)}#Intent;scheme=googlegmail;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(web)};end`;
+  } else if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) {
+    const left = () => window.clearTimeout(fallback);
+    const fallback = window.setTimeout(() => {
+      document.removeEventListener("visibilitychange", left);
+      window.location.href = web;
+    }, 1500);
+    document.addEventListener("visibilitychange", left, { once: true });
+    window.location.href = `googlegmail:///co?to=${encodeURIComponent(to)}`;
+  } else {
+    window.open(web, "_blank", "noopener");
+  }
+}
+
 export function Contact() {
   const lenis = useLenis();
   const { t } = useI18n();
@@ -64,6 +88,10 @@ export function Contact() {
               <p className="meta text-night-mute">{t.contact.orWrite}</p>
               <a
                 href={`mailto:${site.email}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  openGmail(site.email);
+                }}
                 className="group mt-2 inline-block text-[clamp(20px,1.8vw,26px)] leading-tight font-light tracking-[-0.02em]"
               >
                 {site.email}

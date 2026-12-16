@@ -4,7 +4,6 @@
 
 export const en = {
   common: {
-    letsTalk: "Let's talk",
     back: "Back",
     backAria: "Go back",
     skipToContent: "Skip to content",
@@ -217,6 +216,7 @@ export const en = {
     success: {
       title: "Got it.",
       body: "We read every message and reply within two working days.",
+      again: "Send another message",
     },
   },
   cookies: {

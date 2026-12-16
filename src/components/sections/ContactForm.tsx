@@ -71,6 +71,14 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
     setStatus(res.ok ? "sent" : "idle");
   };
 
+  // Back to a blank brief for a new message; who you are (name, company, email) is kept.
+  const another = () => {
+    setData((d) => ({ ...d, needs: [], budget: null, details: "" }));
+    setErrors({});
+    onTint?.(null);
+    setStatus("idle");
+  };
+
   // Blanks read as blanks: tinted fill + dashed rule, highlighted once filled or focused
   const field =
     "mx-[0.15em] inline-block min-w-[5ch] max-w-full rounded-t-[0.12em] border-b-[3px] border-dashed border-ink/35 bg-ink/[0.06] px-[0.25em] align-baseline text-ink outline-none transition-[background-color,border-color] duration-300 [field-sizing:content] placeholder:font-serif placeholder:italic placeholder:tracking-normal placeholder:text-ink/45 hover:border-ink/60 focus:border-solid focus:border-ink focus:bg-[color-mix(in_srgb,var(--tint)_40%,transparent)] not-placeholder-shown:border-solid not-placeholder-shown:border-ink not-placeholder-shown:bg-[color-mix(in_srgb,var(--tint)_40%,transparent)] aria-invalid:border-[#c8321a]";
@@ -111,13 +119,14 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
       </div>
 
       <div className="px-[clamp(20px,3vw,44px)] pt-[clamp(20px,2.6vw,36px)] pb-[clamp(20px,3vw,44px)]">
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         {status === "sent" ? (
           <motion.div
             key="sent"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: EASE }}
+            exit={{ opacity: 0, y: -20, transition: { duration: 0.4 } }}
             className="py-[clamp(16px,4vw,56px)]"
             role="status"
           >
@@ -127,12 +136,28 @@ export function ContactForm({ onTint }: { onTint?: (c: ColorKey | null) => void 
               </span>
             </p>
             <p className="mt-6 max-w-[38ch] text-[18px] text-ink/75">{t.form.success.body}</p>
+            <button
+              type="button"
+              onClick={another}
+              className="group/again mt-8 flex min-h-11 items-center gap-3 rounded-full border border-ink/20 py-2 ps-5 pe-2 text-[17px] transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-paper active:scale-[0.98]"
+            >
+              {t.form.success.again}
+              <span
+                aria-hidden
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--tint)] text-ink transition-transform duration-500 ease-[var(--ease-out)] group-hover/again:-rotate-90"
+              >
+                ↺
+              </span>
+            </button>
           </motion.div>
         ) : (
           <motion.form
             key="form"
             noValidate
             onSubmit={submit}
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: EASE }}
             exit={{ opacity: 0, y: -20, transition: { duration: 0.4 } }}
             className="text-[clamp(24px,2.7vw,42px)] leading-[1.5] font-light tracking-[-0.025em]"
           >

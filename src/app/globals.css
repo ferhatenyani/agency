@@ -188,6 +188,18 @@ html.i18n-pending body {
   border-radius: 4px;
 }
 
+/* While the loader is up nothing behind it scrolls (touch, wheel, keys, rubber
+   band) and the mobile toolbars stay put, so no edge of the page shows. Pure
+   CSS, so it holds from the first server-rendered paint. */
+html:has(.loader-grid),
+html:has(.loader-grid) body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.loader-grid {
+  touch-action: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .caret-blink {

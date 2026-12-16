@@ -31,6 +31,7 @@ export function Loader() {
   const [fast, setFast] = useState(false);
   const counterRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
 
   // Keep the page from scrolling under the loader.
   useEffect(() => {
@@ -47,6 +48,16 @@ export function Loader() {
       lenis.scrollTo(target, { immediate: true });
     }
   }, [lenis, visible]);
+
+  // Everything behind the loader is inert (no clicks, focus or find-in-page);
+  // scrolling is locked in CSS (globals.css).
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!visible || !el?.parentElement) return;
+    const others = [...el.parentElement.children].filter((c) => c !== el && !c.hasAttribute("inert"));
+    others.forEach((c) => c.setAttribute("inert", ""));
+    return () => others.forEach((c) => c.removeAttribute("inert"));
+  }, [visible]);
 
   // Service routes (code and payload) are prefetched alongside.
   useEffect(() => {
@@ -120,6 +131,7 @@ export function Loader() {
       {visible && (
         <motion.div
           key="loader"
+          ref={rootRef}
           role="status"
           aria-live="polite"
           aria-label={t.loader.aria}

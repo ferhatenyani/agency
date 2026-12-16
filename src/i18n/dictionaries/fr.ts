@@ -3,7 +3,6 @@ import type { Dictionary } from "./en";
 //   = non-breaking space before ? : ! as French typography wants.
 export const fr: Dictionary = {
   common: {
-    letsTalk: "Parlons-en",
     back: "Retour",
     backAria: "Revenir en arrière",
     skipToContent: "Aller au contenu",
@@ -217,6 +216,7 @@ export const fr: Dictionary = {
     success: {
       title: "Bien reçu.",
       body: "Nous lisons chaque message et répondons sous deux jours ouvrés.",
+      again: "Envoyer un autre message",
     },
   },
   cookies: {

@@ -11,7 +11,6 @@ import { SectionLabel } from "./SectionLabel";
 import { ServiceFilm } from "./ServiceFilm";
 
 export function ServiceHeader() {
-  const { t } = useI18n();
   return (
     <header className="wrap fixed inset-x-0 top-0 z-50 flex items-center justify-between py-3">
       <div className="flex items-center gap-2">
@@ -24,15 +23,7 @@ export function ServiceHeader() {
         </Link>
         <BackButton />
       </div>
-      <div className="flex items-center gap-2">
-        <LanguageSwitcher />
-        <Link
-          href="/#contact"
-          className="rounded-full bg-lime px-[18px] py-[9px] text-[14px] text-ink transition-colors duration-300 hover:bg-tomato"
-        >
-          {t.common.letsTalk}
-        </Link>
-      </div>
+      <LanguageSwitcher />
     </header>
   );
 }
