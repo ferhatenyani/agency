@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BackButton } from "@/components/BackButton";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Reveal, RevealLines } from "@/components/Reveal";
@@ -48,13 +49,16 @@ export default function ServicePage({
 function Header() {
   return (
     <header className="wrap fixed inset-x-0 top-0 z-50 flex items-center justify-between py-3">
-      <Link
-        href="/"
-        className="rounded-full border border-line bg-paper/85 px-4 py-[7px] text-[17px] font-medium tracking-[-0.01em] backdrop-blur-md"
-      >
-        {site.name}
-        <sup className="ml-px text-[10px] text-tomato">®</sup>
-      </Link>
+      <div className="flex items-center gap-2">
+        <Link
+          href="/"
+          className="rounded-full border border-line bg-paper/85 px-4 py-[7px] text-[17px] font-medium tracking-[-0.01em] backdrop-blur-md"
+        >
+          {site.name}
+          <sup className="ml-px text-[10px] text-tomato">®</sup>
+        </Link>
+        <BackButton />
+      </div>
       <Link
         href="/#contact"
         className="rounded-full bg-lime px-[18px] py-[9px] text-[14px] text-ink transition-colors duration-300 hover:bg-tomato"
